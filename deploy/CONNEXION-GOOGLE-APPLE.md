@@ -56,3 +56,11 @@ APPLE_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIGT...\n-----END PRIVATE KEY----
 ```
 
 Pour `APPLE_PRIVATE_KEY`, ouvrez le fichier `.p8`, et mettez tout son contenu sur une seule ligne en remplaçant chaque retour à la ligne par `\n`. Puis `docker compose up -d`.
+
+## Google marche « une fois sur deux » : les causes, dans l'ordre
+
+1. **L'adresse ouverte n'est pas celle de `BASE_URL`** (localhost au lieu du tunnel, 127.0.0.1, ancienne adresse trycloudflare). Google renvoie toujours vers `BASE_URL` : le cookie de sécurité posé sur l'autre adresse est perdu. Le serveur repart maintenant tout seul de `BASE_URL`, et le journal affiche « cookie de sécurité absent au retour » avec les deux adresses quand ça arrive.
+2. **L'adresse du tunnel a changé** : une adresse `trycloudflare.com` change à chaque relance. Mettez la nouvelle dans `BASE_URL` (`.env`) **et** dans la console Google (« URI de redirection autorisés » : `https://…/auth/google/callback`), puis redémarrez. Le journal affiche `redirect_uri_mismatch` sinon. Pour ne plus y penser : un nom de domaine, ou un tunnel Cloudflare nommé.
+3. **Application Google « En test »** : seules les adresses listées dans « Utilisateurs test » peuvent se connecter, les autres voient « Accès bloqué ».
+4. **Trop d'essais** : 30 tentatives par 10 minutes et par adresse IP, puis refus. Attendez 10 minutes, ou redémarrez le serveur pendant les tests.
+5. **Compte déjà créé avec la même adresse e-mail, non confirmée** : refus volontaire (« un compte existe déjà »), pour qu'un intrus ne récupère pas le compte. Confirmez l'adresse ou passez par « Mot de passe oublié ».

@@ -399,8 +399,15 @@ GOOGLE.enabled = !!(GOOGLE.id && GOOGLE.secret);
 const googleRedirect = () => `${BASE_URL}/auth/google/callback`;
 const oauthCookie = (res, v, maxAge) => res.append("Set-Cookie", `af_oauth=${v}; Path=/auth; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${PROD ? "; Secure" : ""}`);
 
+// Google renvoie toujours vers BASE_URL. Si l'on a ouvert le site à une autre adresse (localhost au lieu du tunnel,
+// 127.0.0.1, ancienne adresse trycloudflare…), le cookie de sécurité serait posé sur la mauvaise adresse et perdu au
+// retour : la connexion échouerait une fois sur deux. On repart donc d'abord de BASE_URL (une seule fois : ?via=base).
+const baseHost = (() => { try { return process.env.BASE_URL ? new URL(BASE_URL).host : ""; } catch (e) { return ""; } })();
+const onBaseHost = (req) => !baseHost || (req.get("x-forwarded-host") || req.get("host") || "") === baseHost;
+
 app.get("/auth/google", limit("oauth", 30, 10 * 60e3), (req, res) => {
   if (!GOOGLE.enabled) return res.redirect("/connexion?erreur=google-indisponible");
+  if (!onBaseHost(req) && req.query.via !== "base") return res.redirect(`${BASE_URL}/auth/google?via=base`);
   const state = token(24);
   oauthCookie(res, state, 600);
   const q = new URLSearchParams({ client_id: GOOGLE.id, redirect_uri: googleRedirect(), response_type: "code", scope: "openid email profile", state, prompt: "select_account" });
@@ -411,16 +418,21 @@ app.get("/auth/google/callback", limit("oauth", 30, 10 * 60e3), wrap(async (req,
   const back = (code) => res.redirect("/connexion?erreur=" + code);
   const state = cookies(req).af_oauth;
   oauthCookie(res, "", 0);
-  if (!GOOGLE.enabled || !state || req.query.state !== state || !req.query.code) return back("google");
+  if (req.query.error) { console.error("Connexion Google refusée par Google :", req.query.error); return back(req.query.error === "access_denied" ? "google-refus" : "google"); }
+  if (!GOOGLE.enabled || !req.query.code) return back("google");
+  if (!state || req.query.state !== state) {
+    console.error(`Connexion Google : cookie de sécurité ${state ? "différent" : "absent"} au retour (adresse ouverte : ${req.get("host")}, BASE_URL : ${BASE_URL}).`);
+    return back("google");
+  }
   let user;
   try {
     const tr = await fetch(GOOGLE.tokenUrl, {
-      method: "POST", signal: AbortSignal.timeout(8000), headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      method: "POST", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ code: String(req.query.code), client_id: GOOGLE.id, client_secret: GOOGLE.secret, redirect_uri: googleRedirect(), grant_type: "authorization_code" })
     });
     const tok = await tr.json();
-    if (!tr.ok || !tok.access_token) throw new Error("jeton refusé");
-    const ur = await fetch(GOOGLE.userUrl, { signal: AbortSignal.timeout(8000), headers: { Authorization: "Bearer " + tok.access_token } });
+    if (!tr.ok || !tok.access_token) throw new Error(`jeton refusé (${tok.error || tr.status}${tok.error === "redirect_uri_mismatch" ? " : ajoutez " + googleRedirect() + " dans la console Google" : ""})`);
+    const ur = await fetch(GOOGLE.userUrl, { signal: AbortSignal.timeout(15000), headers: { Authorization: "Bearer " + tok.access_token } });
     user = await ur.json();
     if (!ur.ok || !user.sub || !user.email) throw new Error("profil illisible");
   } catch (e) {
@@ -491,7 +503,7 @@ app.post("/auth/apple/callback", limit("oauth", 30, 10 * 60e3), express.urlencod
   let claims;
   try {
     const tr = await fetch(APPLE.tokenUrl, {
-      method: "POST", signal: AbortSignal.timeout(8000), headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      method: "POST", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ client_id: APPLE.id, client_secret: appleClientSecret(), code: String(b.code), grant_type: "authorization_code", redirect_uri: appleRedirect() })
     });
     const tok = await tr.json();

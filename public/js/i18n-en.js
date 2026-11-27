@@ -1747,4 +1747,5 @@ window.AF_EN = {
   "Confirmer mon e-mail": "Confirm my email",
   "Renvoyer le code": "Resend the code",
   "Adresse e-mail confirmée.": "Email address confirmed.",
+  "Vous avez annulé la connexion avec Google. Réessayez, ou utilisez votre e-mail.": "You cancelled signing in with Google. Try again, or use your email."
 };

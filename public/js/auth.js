@@ -14,6 +14,7 @@
     google: "La connexion avec Google n'a pas abouti. Réessayez, ou utilisez votre e-mail.",
     "google-email": "Votre adresse Google n'est pas vérifiée. Vérifiez-la chez Google, ou inscrivez-vous avec votre e-mail.",
     "google-indisponible": "La connexion avec Google n'est pas encore activée sur ce site.",
+    "google-refus": "Vous avez annulé la connexion avec Google. Réessayez, ou utilisez votre e-mail.",
     apple: "La connexion avec Apple n'a pas abouti. Réessayez, ou utilisez votre e-mail.",
     "apple-email": "Votre adresse Apple n'est pas vérifiée. Inscrivez-vous avec votre e-mail.",
     "apple-indisponible": "La connexion avec Apple n'est pas encore activée sur ce site.",
