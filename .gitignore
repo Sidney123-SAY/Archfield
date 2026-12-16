@@ -9,3 +9,6 @@ backups/
 data-test/
 .env.test
 /video/
+
+# Réglages d'Android Studio / IntelliJ (propres à chaque PC)
+.idea/
