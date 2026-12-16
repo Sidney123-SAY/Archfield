@@ -2,7 +2,7 @@
 
 Cette application ouvre le site Archfield dans une vraie application Android et iPhone, avec son icône, son écran de
 démarrage et une page « Pas de connexion ». Le code du site reste dans `apps/web/` : une seule base pour le web, Android
-et iPhone. Outil : [Capacitor](https://capacitorjs.com).
+et iPhone. Outil : [Capacitor 8](https://capacitorjs.com) (Node 22 ; Capacitor 9 demande Node 24).
 
 ```
 apps/mobile/
@@ -40,7 +40,7 @@ préférez votre nom de domaine à l'envers (par exemple `com.monentreprise.arch
 Il faut un Mac avec Xcode, ou un service de compilation en ligne, et un compte Apple Developer (99 $ par an).
 
 ```
-npm --prefix apps/mobile install @capacitor/ios@7
+npm --prefix apps/mobile install @capacitor/ios@8
 npx --prefix apps/mobile cap add ios
 npx --prefix apps/mobile @capacitor/assets generate --ios
 npm --prefix apps/mobile run ios
