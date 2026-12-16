@@ -6,7 +6,9 @@
   "scripts": {
     "sync": "cap sync",
     "android": "cap open android",
-    "ios": "cap open ios"
+    "ios": "cap open ios",
+    "local": "node configurer.js local",
+    "publication": "node configurer.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",

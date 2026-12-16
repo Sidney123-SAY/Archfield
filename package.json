@@ -27,7 +27,9 @@
     "guide": "node tools/guide.js",
     "mobile:installer": "npm --prefix apps/mobile install",
     "mobile:sync": "npm --prefix apps/mobile run sync",
-    "mobile:android": "npm --prefix apps/mobile run android"
+    "mobile:android": "npm --prefix apps/mobile run android",
+    "mobile:local": "npm --prefix apps/mobile run local --",
+    "mobile:publication": "npm --prefix apps/mobile run publication --"
   },
   "engines": {
     "node": ">=22.13"
