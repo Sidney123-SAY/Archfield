@@ -10,7 +10,7 @@ const OUT = path.join(KIT, "images");
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const facade = fs.readFileSync(path.join(ROOT, "public/img/facade.svg"), "utf8");
+  const facade = fs.readFileSync(path.join(ROOT, "apps/web/img/facade.svg"), "utf8");
   const wave = Array.from({ length: 30 }, (_, i) => `<i style="height:${10 + Math.round(30 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)))}px"></i>`).join("");
   const html = fs.readFileSync(path.join(KIT, "visuels.html"), "utf8").split("{{FACADE}}").join(facade).split("{{WAVE}}").join(wave);
   const browser = await chromium.launch();

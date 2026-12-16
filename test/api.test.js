@@ -7,7 +7,7 @@ const path = require("node:path");
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "archfield-test-"));
 process.env.NODE_ENV = "test";
-const app = require("../server/server");
+const app = require("../services/api/server");
 
 let server, base, cookie = "";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -130,9 +130,9 @@ test("parcours artisan et client", async () => {
 });
 
 test("rapport hebdomadaire : un seul par chantier et par semaine", async () => {
-  const { runWeekly } = require("../server/reports");
+  const { runWeekly } = require("../services/api/reports");
   await call("POST", "/api/sites", { name: "Cuisine", client_name: "Mme Benali", steps: [{ name: "Démolition", planned_days: 2 }] });
-  const { run } = require("../server/db");
+  const { run } = require("../services/api/db");
   run("UPDATE sites SET created_at = ?", new Date(Date.now() - 30 * 864e5).toISOString());
   const first = await runWeekly();
   assert.ok(first >= 1);
@@ -140,9 +140,9 @@ test("rapport hebdomadaire : un seul par chantier et par semaine", async () => {
 });
 
 test("rapport du lundi : relance de l'artisan resté muet, une seule fois", async () => {
-  const { sendReport } = require("../server/reports");
-  const { outbox } = require("../server/mail");
-  const { get } = require("../server/db");
+  const { sendReport } = require("../services/api/reports");
+  const { outbox } = require("../services/api/mail");
+  const { get } = require("../services/api/db");
   const relances = () => outbox.filter((m) => m.to === "test@example.com" && /attend des nouvelles/.test(m.subject));
   const s = (await call("POST", "/api/sites", { name: "Salle de bain", client_name: "M. Faye", steps: [{ name: "Plomberie", planned_days: 3 }], start_now: true })).data;
   const site = () => get("SELECT * FROM sites WHERE id = ?", s.id);
@@ -165,14 +165,14 @@ test("rapport du lundi : relance de l'artisan resté muet, une seule fois", asyn
   const up = (await call("POST", `/api/sites/${s.id}/updates`, undefined, { form: f })).data;
   const nextMonday = monday + 7 * 864e5;
   // Publiée dans la semaine que couvre ce rapport (avant le lundi qui la clôt), quel que soit le jour où le test tourne.
-  const { lastMonday } = require("../server/reports");
-  require("../server/db").run("UPDATE updates SET created_at = ? WHERE id = ?", new Date(lastMonday(nextMonday).getTime() - 3 * 864e5).toISOString(), up.id);
+  const { lastMonday } = require("../services/api/reports");
+  require("../services/api/db").run("UPDATE updates SET created_at = ? WHERE id = ?", new Date(lastMonday(nextMonday).getTime() - 3 * 864e5).toISOString(), up.id);
   assert.ok(await sendReport(site(), false, nextMonday));
   assert.equal(relances().length, before + 1);
 });
 
 test("mot de passe oublié puis nouveau mot de passe", async () => {
-  const { outbox } = require("../server/mail");
+  const { outbox } = require("../services/api/mail");
   cookie = "";
   await call("POST", "/api/signup", { country: "SN", email: "oubli@example.com", password: "ancienmdp", company: "Oubli", contact_name: "Awa" });
   cookie = "";
@@ -191,8 +191,8 @@ test("mot de passe oublié puis nouveau mot de passe", async () => {
 });
 
 test("photos protégées, notification du client, fin d'essai, suppression et export", async () => {
-  const { outbox } = require("../server/mail");
-  const { run, get } = require("../server/db");
+  const { outbox } = require("../services/api/mail");
+  const { run, get } = require("../services/api/db");
   cookie = "";
   await call("POST", "/api/signup", { country: "SN", email: "photos@example.com", password: "chantier-2026", company: "Photos BTP", contact_name: "Moussa" });
   const site = (await call("POST", "/api/sites", { name: "Villa", client_name: "Fatou Sow", client_email: "fatou@example.com", client_phone: "+221 77 123 45 67", steps: [{ name: "Murs", planned_days: 10 }], start_now: true })).data;
@@ -237,7 +237,7 @@ test("photos protégées, notification du client, fin d'essai, suppression et ex
   assert.ok(exp.data.sites[0].updates.length >= 2);
 
   const fs = require("node:fs");
-  const { UPLOAD_DIR } = require("../server/db");
+  const { UPLOAD_DIR } = require("../services/api/db");
   assert.ok(fs.existsSync(require("node:path").join(UPLOAD_DIR, file)));
   assert.equal((await call("DELETE", `/api/sites/${site.id}`)).status, 200);
   await new Promise((r) => setTimeout(r, 50));

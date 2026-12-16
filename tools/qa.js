@@ -11,8 +11,8 @@ const { chromium } = require("playwright");
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "archfield-qa-"));
 // Le robot fait des milliers de requêtes depuis la même adresse : la limite anti-abus est relevée.
 Object.assign(process.env, { DATA_DIR, NODE_ENV: "test", DEMO: "on", REPORTS: "off", LIMIT_FACTOR: "1000" });
-execFileSync(process.execPath, ["--no-warnings", path.join(__dirname, "..", "server", "seed.js")], { env: process.env, stdio: "ignore" });
-const app = require("../server/server");
+execFileSync(process.execPath, ["--no-warnings", path.join(__dirname, "..", "services", "api", "seed.js")], { env: process.env, stdio: "ignore" });
+const app = require("../services/api/server");
 
 // Boutons à ne pas cliquer : ils effacent, déconnectent ou rendent un chantier.
 const DANGER = /supprim|déconnect|reprendre|retirer|rendre le chantier|changer de lien|annuler l'invitation|delete|log out|take back|remove|give .* back|new link|cancel the invitation|tout refuser|tout accepter|reject all|accept all|enregistrer|save|publier|publish|créer|create|ajouter|add|envoyer un rapport|send a report|marquer|mark|valider|validate|terminer|finish|démarrer|start|rouvrir|reopen|confier|entrust|invit|une entreprise|a construction|un proche|a relative/i;

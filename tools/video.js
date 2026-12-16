@@ -14,7 +14,7 @@ const FPS = Number(process.env.FPS) || 30;
 (async () => {
   fs.rmSync(FRAMES, { recursive: true, force: true });
   fs.mkdirSync(FRAMES, { recursive: true });
-  const facade = fs.readFileSync(path.join(ROOT, "public/img/facade.svg"), "utf8");
+  const facade = fs.readFileSync(path.join(ROOT, "apps/web/img/facade.svg"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "video/video.html"), "utf8").split("{{FACADE}}").join(facade);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });

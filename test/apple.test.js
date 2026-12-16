@@ -15,7 +15,7 @@ Object.assign(process.env, {
   APPLE_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).replace(/\n/g, "\\n"), // comme dans un fichier .env
   APPLE_AUTH_URL: `http://127.0.0.1:${APORT}/auth/authorize`, APPLE_TOKEN_URL: `http://127.0.0.1:${APORT}/auth/token`
 });
-const app = require("../server/server");
+const app = require("../services/api/server");
 
 let server, apple, base, nonce = "", claims = {};
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");

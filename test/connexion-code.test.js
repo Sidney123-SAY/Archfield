@@ -7,8 +7,8 @@ const os = require("node:os");
 const path = require("node:path");
 
 Object.assign(process.env, { NODE_ENV: "test", DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), "archfield-code-")), SHOW_TEST_CODES: "on" });
-const app = require("../server/server");
-const { run } = require("../server/db");
+const app = require("../services/api/server");
+const { run } = require("../services/api/db");
 
 let server, base;
 test.before(async () => { server = app.listen(0); await new Promise((r) => server.once("listening", r)); base = `http://127.0.0.1:${server.address().port}`; });
@@ -86,7 +86,7 @@ test("connexion par code : numéro inconnu, e-mail, compte avec mot de passe", a
 });
 
 test("inscription avec un e-mail : code reçu par e-mail pour confirmer l'adresse", async () => {
-  const { outbox } = require("../server/mail");
+  const { outbox } = require("../services/api/mail");
   const lea = user();
   const su = await lea.call("POST", "/api/signup", { account_type: "client", contact_name: "Léa", country: "FR", ident: "lea@example.com", password: "chantier-2026" });
   assert.equal(su.status, 201);

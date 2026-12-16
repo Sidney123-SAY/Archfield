@@ -3,7 +3,7 @@
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const OUT = path.join(__dirname, "..", "public", "icons");
+const OUT = path.join(__dirname, "..", "apps", "web", "icons");
 // Fond bleu nuit plein (Android et iOS arrondissent eux-mêmes les coins), logo centré.
 // « Maskable » : le logo reste dans le cercle central de 80 % que tous les Android affichent.
 const svg = (scale) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#14263D"/>
@@ -17,7 +17,7 @@ const ICONS = [["icon-192.png", 192, 1], ["icon-512.png", 512, 1], ["maskable-51
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg(scale)}`);
     await page.screenshot({ path: path.join(OUT, file) });
-    console.log("public/icons/" + file);
+    console.log("apps/web/icons/" + file);
   }
   await browser.close();
 })();

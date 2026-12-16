@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 process.env.ARCHFIELD_DATA_KEY = require("node:crypto").randomBytes(32).toString("base64");
-const { chiffrer, dechiffrer, index, estChiffre } = require("../server/chiffre");
+const { chiffrer, dechiffrer, index, estChiffre } = require("../services/api/chiffre");
 
 test("chiffrement : la valeur stockée ne contient plus le texte, et se relit", () => {
   const tel = "+229 97 12 34 56";

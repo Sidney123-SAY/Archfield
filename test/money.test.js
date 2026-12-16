@@ -6,10 +6,10 @@ const os = require("node:os");
 const path = require("node:path");
 
 Object.assign(process.env, { NODE_ENV: "test", DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), "archfield-money-")), CONTACT_EMAIL: "equipe@example.com" });
-const app = require("../server/server");
-const { run, get } = require("../server/db");
-const { outbox } = require("../server/mail");
-const { verify } = require("../server/verify");
+const app = require("../services/api/server");
+const { run, get } = require("../services/api/db");
+const { outbox } = require("../services/api/mail");
+const { verify } = require("../services/api/verify");
 
 let server, base;
 test.before(async () => { server = app.listen(0); await new Promise((r) => server.once("listening", r)); base = `http://127.0.0.1:${server.address().port}`; });

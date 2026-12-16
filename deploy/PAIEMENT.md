@@ -2,7 +2,7 @@
 
 ## Les prix
 
-Tous les prix sont dans `server/plans.js`. Pour en changer un, modifiez ce fichier et redémarrez.
+Tous les prix sont dans `services/api/plans.js`. Pour en changer un, modifiez ce fichier et redémarrez.
 
 | Offre | Pour | Europe (€, TVA comprise) | Afrique et ailleurs ($) |
 |---|---|---|---|

@@ -12,8 +12,8 @@ Object.assign(process.env, {
   GOOGLE_CLIENT_ID: "id-test", GOOGLE_CLIENT_SECRET: "secret-test",
   GOOGLE_AUTH_URL: `http://127.0.0.1:${GPORT}/auth`, GOOGLE_TOKEN_URL: `http://127.0.0.1:${GPORT}/token`, GOOGLE_USERINFO_URL: `http://127.0.0.1:${GPORT}/userinfo`
 });
-const app = require("../server/server");
-const { siret, bce, ide, checkCompany } = require("../server/company");
+const app = require("../services/api/server");
+const { siret, bce, ide, checkCompany } = require("../services/api/company");
 
 let server, google, base;
 let profile = { sub: "g-123", email: "Moussa@Example.com", email_verified: true, name: "Moussa Sarr" };
@@ -106,7 +106,7 @@ test("connexion avec Google : nouveau compte, puis reconnexion", async () => {
 });
 
 test("Google ne rattache pas un compte dont l'e-mail n'est pas prouvé", async () => {
-  const { outbox } = require("../server/mail");
+  const { outbox } = require("../services/api/mail");
   const json = (url, body) => req(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   // Quelqu'un s'inscrit avec l'adresse d'une autre personne, et un mot de passe à lui.
   assert.equal((await json("/api/signup", { country: "SN", company: "Fausse", contact_name: "X", email: "fatou@example.com", password: "chantier-2026" })).status, 201);

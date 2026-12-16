@@ -70,9 +70,9 @@ Chaque vidéo part d'une image (**start image**) et arrive à la suivante (**end
 ## Après la génération (Claude s'en charge)
 
 1. Récupérer les 7 vidéos (connecteur Higgsfield) dans `video/higgsfield/B1.mp4` … `B7.mp4`.
-2. `node tools/sequence.js` : les vidéos deviennent une suite d'images (ordinateur et téléphone) dans `public/img/sequence/`.
+2. `node tools/sequence.js` : les vidéos deviennent une suite d'images (ordinateur et téléphone) dans `apps/web/img/sequence/`.
 3. La page d'accueil passe toute seule en mode photo : les images défilent avec la molette, les textes, les fiches de
-   l'application, le nom de l'étape et la barre de progression restent. Pour revenir aux dessins : supprimer `public/img/sequence/`.
+   l'application, le nom de l'étape et la barre de progression restent. Pour revenir aux dessins : supprimer `apps/web/img/sequence/`.
 
 ## Crédits
 

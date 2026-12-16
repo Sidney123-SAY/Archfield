@@ -116,7 +116,7 @@ Vous voyez :
 2. Donnez-vous l'accès à l'administration (remplacez par votre e-mail ou votre numéro au format `+229…`) :
 
 ```bash
-sudo docker compose -f compose.test.yaml exec app node --no-warnings server/activate.js --admin vous@exemple.com
+sudo docker compose -f compose.test.yaml exec app node --no-warnings services/api/activate.js --admin vous@exemple.com
 ```
 
 3. Ouvrez `…/admin`. Vous y trouvez les comptes, les offres à activer à la main, les demandes de visite et les **Images du site**. C'est là que vous ajoutez de **vraies photos de chantier** pour la page d'accueil, et que vous remplacez les captures de l'application.

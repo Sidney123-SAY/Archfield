@@ -58,9 +58,11 @@ Au démarrage (`npm start`), le terminal affiche l'adresse à ouvrir sur un tél
 
 ### Application mobile
 
-Archfield s'installe sur le téléphone comme une application (icône sur l'écran d'accueil, plein écran), sans store : sur Android, bouton « Installer l'application » (page Compte) ; sur iPhone, Safari → Partager → « Sur l'écran d'accueil ». Les écrans déjà ouverts restent consultables sans réseau, et l'application se met à jour seule à chaque changement du site.
+**Dans les stores** (Google Play, App Store) : `apps/mobile/`, voir `apps/mobile/LISEZMOI.md`.
 
-L'installation demande le HTTPS : elle marche une fois le site en ligne (ou sur `http://localhost`), pas sur l'adresse Wi-Fi `http://192.168…`. Fichiers : `public/manifest.webmanifest`, `public/sw.js` (le serveur y met un numéro de version), `public/icons/` (refaits avec `npm run icons`).
+**Sans store** : Archfield s'installe sur le téléphone comme une application (icône sur l'écran d'accueil, plein écran), sans store : sur Android, bouton « Installer l'application » (page Compte) ; sur iPhone, Safari → Partager → « Sur l'écran d'accueil ». Les écrans déjà ouverts restent consultables sans réseau, et l'application se met à jour seule à chaque changement du site.
+
+L'installation demande le HTTPS : elle marche une fois le site en ligne (ou sur `http://localhost`), pas sur l'adresse Wi-Fi `http://192.168…`. Fichiers : `apps/web/manifest.webmanifest`, `apps/web/sw.js` (le serveur y met un numéro de version), `apps/web/icons/` (refaits avec `npm run icons`).
 
 ### Recette automatique
 
@@ -70,17 +72,17 @@ L'installation demande le HTTPS : elle marche une fois le site en ligne (ou sur 
 
 ### Vraies photos
 
-Les maisons dessinées du journal de démo se remplacent par de vraies photos : voir [demo/photos/LISEZMOI.md](demo/photos/LISEZMOI.md). Puis `npm run seed` et `npm run screenshots`. Le plan de façade de la page d'accueil (`public/img/facade.svg`) se régénère avec `python3 tools/facade.py public/img/facade.svg`.
+Les maisons dessinées du journal de démo se remplacent par de vraies photos : voir [demo/photos/LISEZMOI.md](demo/photos/LISEZMOI.md). Puis `npm run seed` et `npm run screenshots`. Le plan de façade de la page d'accueil (`apps/web/img/facade.svg`) se régénère avec `python3 tools/facade.py apps/web/img/facade.svg`.
 
 ### Captures de la page d'accueil
 
-Les images de `public/img` sont de vraies captures de l'application (français et anglais, clair et sombre). Après un changement d'interface : `npm run seed`, `npm start`, puis dans un autre terminal `npm run screenshots` (Playwright est installé par `npm ci` ; la première fois, téléchargez le navigateur avec `npx playwright install chromium`).
+Les images de `apps/web/img` sont de vraies captures de l'application (français et anglais, clair et sombre). Après un changement d'interface : `npm run seed`, `npm start`, puis dans un autre terminal `npm run screenshots` (Playwright est installé par `npm ci` ; la première fois, téléchargez le navigateur avec `npx playwright install chromium`).
 
 ### Ce que fait le MVP
 
 - **Qui paie** : celui qui fait construire, avec l'offre **Plus** (9,99 € ou 5 000 FCFA par mois, 2 mois offerts). Les entreprises du BTP et les proches qui publient utilisent Archfield **gratuitement**.
 - **Publier (entreprise ou proche)** : chantiers avec étapes et durées prévues (modèles construction ou rénovation), photos prises sur place ou choisies dans la galerie, allégées dans le navigateur avant l'envoi, et une phrase. Étapes à démarrer, terminer ou rouvrir, lien privé à envoyer par WhatsApp, accusé « Vu par … », chantier livré.
-- **Photos vérifiées** : la date de prise de vue et la position GPS de chaque photo sont lues dans le téléphone avant l'envoi, et la position du téléphone est demandée au moment de publier. La première publication géolocalisée enregistre la position du chantier ; chaque publication est ensuite marquée « Vérifiée », « Vérification partielle » ou « À vérifier » (photo de plus de 3 jours, ou prise à plus de 500 m du chantier, précision du GPS en plus). Voir `server/verify.js`. Ce n'est pas infalsifiable (un fraudeur équipé peut tricher), mais une vieille photo ou une photo prise ailleurs se voit.
+- **Photos vérifiées** : la date de prise de vue et la position GPS de chaque photo sont lues dans le téléphone avant l'envoi, et la position du téléphone est demandée au moment de publier. La première publication géolocalisée enregistre la position du chantier ; chaque publication est ensuite marquée « Vérifiée », « Vérification partielle » ou « À vérifier » (photo de plus de 3 jours, ou prise à plus de 500 m du chantier, précision du GPS en plus). Voir `services/api/verify.js`. Ce n'est pas infalsifiable (un fraudeur équipé peut tricher), mais une vieille photo ou une photo prise ailleurs se voit.
 - **Argent** : budget (devis signés), versements du propriétaire (Wave, Orange Money, MTN MoMo, virement, espèces), dépenses du gestionnaire avec photo du reçu, versement prévu par étape (échéancier). Archfield compare le versé à l'avancement et alerte quand le propriétaire a versé plus de 15 points de plus que les travaux réalisés. Une ligne ne s'efface jamais : son auteur peut l'annuler, et l'annulation reste visible avec la date et le motif. Monnaie propre à chaque chantier (euro, franc CFA de l'Ouest ou du Centre).
 - **Sans réseau** : sur un chantier sans couverture, la publication (texte, photos, position) est gardée sur le téléphone et part toute seule dès que le réseau revient.
 - **Visite de contrôle** : depuis son espace, le client demande qu'une personne de confiance passe sur le chantier. La demande est enregistrée et envoyée par e-mail à `CONTACT_EMAIL`, qui rappelle le client avec un prix.
@@ -88,7 +90,7 @@ Les images de `public/img` sont de vraies captures de l'application (français e
 - **Rapport du lundi** : généré chaque lundi à 7 h UTC pour chaque chantier actif, envoyé par e-mail si `SMTP_URL` est configuré, toujours visible sur le lien du client.
 - **Client prévenu** : e-mail à chaque mise à jour (au plus un toutes les 3 heures) si son e-mail est renseigné, et bouton « Prévenir sur WhatsApp » après chaque publication.
 - **Compte** : mot de passe oublié (lien valable une heure), changement de mot de passe, « Déconnecter mes autres appareils », export de toutes les données (JSON), suppression du chantier ou du compte avec effacement des photos et des reçus.
-- **Retirés de l'écran pour le test** (le code reste dans `server/analytics.js`) : graphique des durées par type d'étape, indice de fiabilité, export CSV. Ils reviendront quand il y aura assez de chantiers.
+- **Retirés de l'écran pour le test** (le code reste dans `services/api/analytics.js`) : graphique des durées par type d'étape, indice de fiabilité, export CSV. Ils reviendront quand il y aura assez de chantiers.
 - **Sécurité** : voir [deploy/SECURITE.md](deploy/SECURITE.md).
 
 ### Espace client, numéro de suivi et proches
@@ -110,30 +112,48 @@ Les images de `public/img` sont de vraies captures de l'application (français e
   1. Sur https://console.cloud.google.com, créez un projet, puis **API et services → Identifiants → Créer des identifiants → ID client OAuth** (type « Application Web »).
   2. URI de redirection autorisée : `<BASE_URL>/auth/google/callback`, par exemple `http://localhost:3000/auth/google/callback` en local.
   3. Copiez l'ID client et le code secret dans `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET`.
-- **Langues** : français et anglais, au choix en haut de chaque page (le navigateur décide la première fois). Les textes anglais sont dans `public/js/i18n-en.js` ; `npm test` signale toute phrase sans traduction. Les e-mails partent encore en français.
+- **Langues** : français et anglais, au choix en haut de chaque page (le navigateur décide la première fois). Les textes anglais sont dans `apps/web/js/i18n-en.js` ; `npm test` signale toute phrase sans traduction. Les e-mails partent encore en français.
 - **Thème** : soleil (clair), lune (sombre), écran (suit le système, par défaut).
 - **Cookies** : bandeau au premier passage (tout refuser, paramètres, tout accepter), redemandé tous les 6 mois comme le recommande la CNIL, et lien « Gérer les cookies » en bas de chaque page. Aujourd'hui seul le cookie de connexion est utilisé ; un outil de mesure d'audience ne devra se charger que si `AF.consent().analytics` vaut `true`.
 - **Démo** : hors production, boutons « Démo Lyon » et « Démo Saly » sur la page de connexion (après `npm run seed`).
+
+### Organisation du dépôt
+
+Comme pour les applications des stores : les applications d'un côté, le serveur de l'autre.
+
+```
+apps/
+  web/        site et application web installable (pages, styles, scripts, images)
+  mobile/     application Android et iPhone (Capacitor), qui ouvre le site dans une vraie application
+services/
+  api/        le serveur : comptes, chantiers, argent, envois, paiements
+deploy/       mise en ligne (guides, scripts, Caddy)
+docs/         cahier des charges, archives
+marketing/    publicités, vidéos, kit réseaux
+test/         tests automatiques (npm test)
+tools/        outils internes (captures, vidéos, guide PDF, accueil)
+```
 
 ### Organisation du code
 
 | Dossier | Rôle |
 | --- | --- |
-| `server/server.js` | API Express, sessions, envoi des photos, pages |
-| `server/db.js` | Schéma SQLite |
-| `server/analytics.js` | Avancement, dérive, durées par étape, indice de fiabilité |
-| `server/reports.js` | Rapport hebdomadaire et e-mail |
-| `server/mail.js` | Envoi des e-mails (SMTP) |
-| `server/company.js` | Pays, SIRET et autres numéros d'entreprise |
-| `server/space.js` | Espace client : numéro de suivi, invitations, offres client |
-| `server/seed.js` | Données de démo |
-| `server/activate.js` | Activation manuelle d'un abonnement |
-| `public/` | Pages : accueil, connexion, app artisan (`/app`), page client (`/c/<lien>`), à propos, mentions légales, confidentialité |
-| `public/js/i18n-en.js` | Traduction anglaise |
+| `services/api/server.js` | API Express, sessions, envoi des photos, pages |
+| `services/api/db.js` | Schéma SQLite |
+| `services/api/analytics.js` | Avancement, dérive, durées par étape, indice de fiabilité |
+| `services/api/reports.js` | Rapport hebdomadaire et e-mail |
+| `services/api/mail.js` | Envoi des e-mails (SMTP) |
+| `services/api/company.js` | Pays, SIRET et autres numéros d'entreprise |
+| `services/api/space.js` | Espace client : numéro de suivi, invitations, offres client |
+| `services/api/seed.js` | Données de démo |
+| `services/api/activate.js` | Activation manuelle d'un abonnement |
+| `apps/web/` | Pages : accueil, connexion, app artisan (`/app`), page client (`/c/<lien>`), à propos, mentions légales, confidentialité |
+| `apps/web/js/i18n-en.js` | Traduction anglaise |
 | `tools/i18n-keys.js` | Liste des phrases à traduire (utilisé par les tests) |
 | `tools/qa.js` | Recette automatique de tous les écrans et boutons |
 | `tools/parcours.js` | Parcours complets dans le navigateur (formulaires et actions) |
-| `prototype/` | Première maquette cliquable, sans serveur |
+| `apps/mobile/` | Application Android et iPhone (voir `apps/mobile/LISEZMOI.md`) |
+| `docs/archives/prototype-accueil.html` | Première maquette cliquable, sans serveur |
 
 ### Mettre en ligne
 
@@ -150,7 +170,7 @@ Render, Railway, Fly.io ou une machine virtuelle gratuite (Oracle Cloud « Alway
 
 ### Avant d'ouvrir au public
 
-- Compléter et faire relire `public/confidentialite.html` et `public/mentions-legales.html` (éléments entre crochets), et ajouter des CGV.
+- Compléter et faire relire `apps/web/confidentialite.html` et `apps/web/mentions-legales.html` (éléments entre crochets), et ajouter des CGV.
 - Configurer `SMTP_URL` avec Brevo ([deploy/EMAIL.md](deploy/EMAIL.md)) : sans lui, ni le code de confirmation, ni le mot de passe oublié, ni les e-mails aux clients ne partent.
 - Configurer Twilio ([deploy/TELEPHONE.md](deploy/TELEPHONE.md)) : sans lui, les codes par SMS ou WhatsApp ne partent pas.
 - Vérifier les deux avec `npm run test-envoi -- +33612345678` puis `npm run test-envoi -- vous@exemple.com`.
@@ -165,7 +185,7 @@ Render, Railway, Fly.io ou une machine virtuelle gratuite (Oracle Cloud « Alway
 
 ## Prototype
 
-`prototype/index.html` est une maquette cliquable en un seul fichier, avec des données d'exemple et sans backend. Ouvrez-la dans un navigateur.
+`docs/archives/prototype-accueil.html` est une maquette cliquable en un seul fichier, avec des données d'exemple et sans backend. Ouvrez-la dans un navigateur.
 
 Identité : logo en arche, couleurs encre `#14263D`, orange `#C2410C`, béton `#F1F3F5`, vert `#26774B`, ambre `#D99A2B` ; titres en Archivo, interface en Inter.
 
