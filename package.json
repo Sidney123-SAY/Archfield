@@ -29,7 +29,8 @@
     "mobile:sync": "npm --prefix apps/mobile run sync",
     "mobile:android": "npm --prefix apps/mobile run android",
     "mobile:local": "npm --prefix apps/mobile run local --",
-    "mobile:publication": "npm --prefix apps/mobile run publication --"
+    "mobile:publication": "npm --prefix apps/mobile run publication --",
+    "mobile:lancer": "npm --prefix apps/mobile run lancer"
   },
   "engines": {
     "node": ">=22.13"
