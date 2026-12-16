@@ -15,11 +15,13 @@ apps/mobile/
 
 ## Avant tout : l'adresse du site
 
-Dans `capacitor.config.json`, remplacez `https://VOTRE-DOMAINE` par l'adresse du site en ligne (HTTPS obligatoire), puis :
+Une commande écrit `capacitor.config.json` et met à jour le projet Android, sans rien modifier à la main :
 
 ```
-npm run mobile:installer     (une fois)
-npm run mobile:sync          (après chaque changement de capacitor.config.json ou des icônes)
+npm run mobile:installer                              (une fois)
+npm run mobile:local                                  émulateur Android : le site de ce PC (npm start)
+npm run mobile:local -- 192.168.1.42                  vrai téléphone sur le même Wi-Fi (adresse du PC)
+npm run mobile:publication -- https://votre-domaine   avant de publier : le site en ligne, en HTTPS
 ```
 
 L'identifiant `com.archfield.app` ne pourra plus changer une fois l'application publiée : changez-le avant si vous

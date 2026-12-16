@@ -3,8 +3,8 @@
   "appName": "Archfield",
   "webDir": "www",
   "server": {
-    "url": "https://VOTRE-DOMAINE",
-    "cleartext": false,
+    "url": "http://10.0.2.2:3000",
+    "cleartext": true,
     "errorPath": "hors-connexion.html"
   },
   "android": {
