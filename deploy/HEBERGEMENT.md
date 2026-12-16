@@ -62,7 +62,7 @@ Pour montrer la démo aux testeurs (comptes de démo et boutons « Démo » sur 
 
 ```bash
 docker compose up -d
-docker compose exec app node --no-warnings server/seed.js
+docker compose exec app node --no-warnings services/api/seed.js
 ```
 
 Le chargement de la démo ne touche qu'aux comptes de démo, jamais aux vrais comptes.

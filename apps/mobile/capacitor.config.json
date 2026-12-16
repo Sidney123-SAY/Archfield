@@ -1,0 +1,17 @@
+{
+  "appId": "com.archfield.app",
+  "appName": "Archfield",
+  "webDir": "www",
+  "server": {
+    "url": "https://VOTRE-DOMAINE",
+    "cleartext": false,
+    "errorPath": "hors-connexion.html"
+  },
+  "android": {
+    "backgroundColor": "#14263D"
+  },
+  "ios": {
+    "backgroundColor": "#14263D",
+    "contentInset": "always"
+  }
+}

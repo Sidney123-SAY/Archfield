@@ -59,4 +59,4 @@ Le champ accepte le numéro tel qu'on l'écrit dans son pays : la liste à côt�
 - Au Bénin, `01 97 00 00 00` devient `+229 01 97 00 00 00` : le 0 fait partie du numéro, comme en Côte d'Ivoire.
 - En France, `06 12 34 56 78` devient `+33 6 12 34 56 78`.
 
-Le format international (`+229…`, `00229…`) marche partout. La liste des pays est dans `server/phone.js`.
+Le format international (`+229…`, `00229…`) marche partout. La liste des pays est dans `services/api/phone.js`.

@@ -12,7 +12,7 @@ Personnages : une femme, chez elle à l'étranger (la cliente), et un homme, che
 | `couverture-reel.jpg` | Image de couverture du Reel |
 | `storyboard/` | Les images clés |
 
-Guide offert : la page `https://VOTRE-DOMAINE/guide` (public/guide.html, en français et en anglais) et sa version PDF `https://VOTRE-DOMAINE/guide/7-verifications-chantier.pdf`.
+Guide offert : la page `https://VOTRE-DOMAINE/guide` (apps/web/guide.html, en français et en anglais) et sa version PDF `https://VOTRE-DOMAINE/guide/7-verifications-chantier.pdf`.
 Pour y mettre l'adresse du site : `BASE_URL=https://votre-domaine npm run guide`.
 
 ## Le script

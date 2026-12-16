@@ -1,4 +1,4 @@
-// Captures de l'application pour la page d'accueil (public/img), en français et en anglais, thème clair et sombre :
+// Captures de l'application pour la page d'accueil (apps/web/img), en français et en anglais, thème clair et sombre :
 // tableau de bord, téléphone de l'entreprise et du client, publication vérifiée et résumé de l'argent.
 // Usage : npm run seed, puis npm start dans un terminal, puis : node tools/screenshots.js [http://localhost:3000]
 // Nécessite Playwright (npx playwright install chromium).
@@ -6,7 +6,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const BASE = process.argv[2] || "http://localhost:3000";
-const OUT = path.join(__dirname, "..", "public", "img");
+const OUT = path.join(__dirname, "..", "apps", "web", "img");
 
 (async () => {
   const browser = await chromium.launch();
@@ -52,5 +52,5 @@ const OUT = path.join(__dirname, "..", "public", "img");
     }
   }
   await browser.close();
-  console.log("Captures enregistrées dans public/img");
+  console.log("Captures enregistrées dans apps/web/img");
 })();

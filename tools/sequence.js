@@ -1,5 +1,5 @@
 // Accueil photoréaliste : transforme les vidéos de passage générées dans Higgsfield (marketing/higgsfield/PROMPTS.md)
-// en une suite d'images que la page fait défiler au rythme de la molette (public/js/build.js, mode « séquence »).
+// en une suite d'images que la page fait défiler au rythme de la molette (apps/web/js/build.js, mode « séquence »).
 //
 // Usage : node tools/sequence.js marketing/accueil/B1.mp4 … marketing/accueil/B7.mp4
 //         (sans argument : tous les .mp4 de marketing/accueil/, dans l'ordre alphabétique)
@@ -9,10 +9,10 @@
 //   int-brut.jpg, int-enduit.jpg, int-fini.jpg (facultatifs)
 // Le plan lumineux est tiré automatiquement de ext-fini.jpg (et de int-fini.jpg pour le salon, tools/blueprint.py).
 // Les passages sont fabriqués ici : fondu pour le plan, la maison qui monte du sol pour la construction.
-// Sortie : public/img/sequence/d/0001.webp…  (ordinateur, 1280 px de large)
-//          public/img/sequence/m/0001.webp…  (téléphone, 720 px de haut, recadré au centre)
-//          public/img/sequence/manifest.json (nombre d'images et image de chaque étape)
-// Pour revenir aux dessins : supprimer public/img/sequence/.
+// Sortie : apps/web/img/sequence/d/0001.webp…  (ordinateur, 1280 px de large)
+//          apps/web/img/sequence/m/0001.webp…  (téléphone, 720 px de haut, recadré au centre)
+//          apps/web/img/sequence/manifest.json (nombre d'images et image de chaque étape)
+// Pour revenir aux dessins : supprimer apps/web/img/sequence/.
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
@@ -20,7 +20,7 @@ const { execFileSync } = require("node:child_process");
 const ROOT = path.join(__dirname, "..");
 // Photos et vidéos sources : marketing/accueil/ (gardées dans le projet), ou un autre dossier avec SEQ_SRC=…
 const SRC = process.env.SEQ_SRC ? path.resolve(process.env.SEQ_SRC) : path.join(ROOT, "marketing", "accueil");
-const OUT = path.join(ROOT, "public", "img", "sequence");
+const OUT = path.join(ROOT, "apps", "web", "img", "sequence");
 const FPS = Number(process.env.SEQ_FPS) || (fs.existsSync(path.join(ROOT, "marketing", "accueil", "ext-fini.jpg")) ? 15 : 8);          // images gardées par seconde de vidéo
 const TRIM = Number(process.env.SEQ_TRIM) || 0.12;      // secondes retirées au début de chaque passage (raccord)
 

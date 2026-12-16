@@ -1,10 +1,10 @@
 // Scènes de la page d'accueil : la même villa, du plan d'architecte à la maison finie, puis le salon, des murs bruts
-// au salon meublé. Chaque étape est un groupe SVG (id) que public/js/build.js fait apparaître au défilement.
-// Usage : node tools/scenes.js   →   public/img/chantier-ext.svg et public/img/chantier-int.svg
+// au salon meublé. Chaque étape est un groupe SVG (id) que apps/web/js/build.js fait apparaître au défilement.
+// Usage : node tools/scenes.js   →   apps/web/img/chantier-ext.svg et apps/web/img/chantier-int.svg
 const fs = require("node:fs");
 const path = require("node:path");
 
-const OUT = path.join(__dirname, "..", "public", "img");
+const OUT = path.join(__dirname, "..", "apps", "web", "img");
 const r = (x, y, w, h, a = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${a}/>`;
 const p = (d, a = "") => `<path d="${d}" ${a}/>`;
 const g = (id, body, a = "") => `<g id="${id}" ${a}>${body}</g>`;
@@ -187,4 +187,4 @@ function interior() {
 
 fs.writeFileSync(path.join(OUT, "chantier-ext.svg"), exterior());
 fs.writeFileSync(path.join(OUT, "chantier-int.svg"), interior());
-console.log("Scènes écrites dans public/img/ : chantier-ext.svg, chantier-int.svg");
+console.log("Scènes écrites dans apps/web/img/ : chantier-ext.svg, chantier-int.svg");

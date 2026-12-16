@@ -72,7 +72,7 @@ echo
 echo "Ensuite :"
 echo "  1. Créez votre compte sur $URL/inscription"
 echo "  2. Donnez-vous l'accès administration :"
-echo "       $DC exec app node --no-warnings server/activate.js --admin <votre e-mail ou +229…>"
+echo "       $DC exec app node --no-warnings services/api/activate.js --admin <votre e-mail ou +229…>"
 echo "     puis ouvrez $URL/admin (photos de chantier, offres, comptes)."
 echo
 echo "Attention : l'adresse change à chaque redémarrage de la machine ou du tunnel."

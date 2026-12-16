@@ -1,0 +1,16 @@
+{
+  "name": "archfield-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Application Archfield pour Android et iPhone (Capacitor) : ouvre le site Archfield dans une vraie application des stores.",
+  "scripts": {
+    "sync": "cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  }
+}

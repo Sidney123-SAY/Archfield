@@ -6,8 +6,8 @@ const os = require("node:os");
 const path = require("node:path");
 
 Object.assign(process.env, { NODE_ENV: "test", DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), "archfield-test-")) });
-const app = require("../server/server");
-const { run, get } = require("../server/db");
+const app = require("../services/api/server");
+const { run, get } = require("../services/api/db");
 
 let server, base;
 test.before(async () => { server = app.listen(0); await new Promise((r) => server.once("listening", r)); base = `http://127.0.0.1:${server.address().port}`; });

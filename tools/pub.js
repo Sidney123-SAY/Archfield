@@ -19,7 +19,7 @@ const dur = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries
 const SHIFT = dur(path.join(__dirname, "video", "pub-voix", `hook-${HOOK}.wav`)) - dur(path.join(__dirname, "video", "pub-voix", "hook-a.wav"));
 
 async function page() {
-  const facade = fs.readFileSync(path.join(ROOT, "public/img/facade.svg"), "utf8");
+  const facade = fs.readFileSync(path.join(ROOT, "apps/web/img/facade.svg"), "utf8");
   const env = fs.readFileSync(path.join(VOIX, "chef-env.json"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "video/pub.html"), "utf8").split("{{FACADE}}").join(facade)
     .replace("<script>", `<script>window.CHEF_ENV = ${env};</script>\n<script>`);

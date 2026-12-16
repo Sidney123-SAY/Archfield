@@ -1,7 +1,7 @@
-# Génère public/img/facade.svg : élévation d'une villa R+1 en dessin d'architecte, une couche par étape du chantier
+# Génère apps/web/img/facade.svg : élévation d'une villa R+1 en dessin d'architecte, une couche par étape du chantier
 # (0 terrain, 1 fondations, 2 soubassement, 3 murs, 4 dalle et étage, 5 toiture, 6 finitions).
 # L'étape affichée se règle avec l'attribut data-stage de la balise <svg> (la page d'accueil l'anime au défilement).
-# Usage : python3 tools/facade.py public/img/facade.svg
+# Usage : python3 tools/facade.py apps/web/img/facade.svg
 import sys
 W, H = 1000, 620
 G = 470            # niveau du sol (±0,00)

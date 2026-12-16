@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "archfield-parcours-"));
 Object.assign(process.env, { DATA_DIR, NODE_ENV: "test", DEMO: "on", REPORTS: "off", LIMIT_FACTOR: "1000" });
-const app = require("../server/server");
+const app = require("../services/api/server");
 
 const errors = [];
 let step = "";
