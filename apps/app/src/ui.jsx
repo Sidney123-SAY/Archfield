@@ -66,7 +66,7 @@ export function Back({ fallback = "/", label = "Retour", children }) {
   const go = () => (router.canGoBack() ? router.goBack() : router.push(fallback, "back", "replace"));
   return (
     <div className="af-top">
-      <button type="button" className="af-round" aria-label={label} onClick={go}><Icon name="back" /></button>
+      <button type="button" className="af-back" aria-label={label} onClick={go}><Icon name="back" /></button>
       {children}
     </div>
   );
