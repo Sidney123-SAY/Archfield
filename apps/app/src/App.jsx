@@ -24,6 +24,7 @@ import Couts from "./pages/Couts";
 import Document from "./pages/Document";
 import NouveauDocument from "./pages/NouveauDocument";
 import Etapes from "./pages/Etapes";
+import Legal from "./pages/Legal";
 
 // iOS : transitions et glisser-retour d'iPhone ; Android : celles d'Android. Sur ordinateur, le style d'iPhone.
 setupIonicReact({ swipeBackEnabled: true, hardwareBackButton: true });
@@ -71,6 +72,8 @@ function Routes() {
       <Route path="/chantier/:id/document/:docId" element={<Private><Document /></Private>} />
       <Route path="/chantier/:id/nouveau-document" element={<Private><NouveauDocument /></Private>} />
       <Route path="/chantier/:id/etapes" element={<Private><Etapes /></Private>} />
+      <Route path="/conditions" element={<Legal page="conditions" />} />
+      <Route path="/confidentialite" element={<Legal page="confidentialite" />} />
       <Route path="/compte" element={<Private><Compte /></Private>} />
       <Route path="/" element={<Navigate to="/accueil" replace />} />
       <Route path="*" element={<Navigate to="/accueil" replace />} />

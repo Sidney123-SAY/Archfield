@@ -7,6 +7,7 @@ import Poster from "../components/Poster";
 import ChantierTabs from "../components/ChantierTabs";
 import ReportCard from "../components/ReportCard";
 import { Back, Btn, Icon, Screen, Spinner, useToast } from "../ui";
+import { openPdf, rememberChantier } from "../native";
 
 // Accueil d'un chantier. Propriétaire : l'affiche, l'avancement, ce qu'il faut valider.
 // Sur place : le rapport du jour, ce qui a été contesté. Retiré : qui, quand, et ses propres envois.
@@ -56,6 +57,8 @@ export default function Chantier() {
 
   const p = data.project, s = data.summary;
   const owner = p.my_role === "owner", onsite = p.my_role === "onsite";
+  rememberChantier(id, p.my_role);
+  const pdf = () => openPdf(id).catch((e) => toast(e.message));
   const others = data.members.filter((m) => m.role !== "owner" && !m.me);
   const ownerM = data.members.find((m) => m.role === "owner");
   const last = s.last_report;
@@ -150,6 +153,7 @@ export default function Chantier() {
       {owner && !others.length && !data.pending.length && (
         <Btn type="button" onClick={() => router.push(`/chantier/${id}/inviter`)}><Icon name="plus" size={20} /> Inviter qui suit sur place</Btn>
       )}
+      <button className="af-btn ghost" onClick={pdf}><Icon name="file" size={20} /> Récapitulatif en PDF</button>
       <p className="af-small af-center">{[KIND[p.kind], p.budget ? `budget ${money(p.budget, p.currency)}` : null].filter(Boolean).join(" · ")}</p>
     </Screen>
   );

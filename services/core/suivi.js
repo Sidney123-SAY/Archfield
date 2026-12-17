@@ -30,15 +30,19 @@ function sniff(buf) {
   return null;
 }
 
-function signed(fileId) {
-  const e = Math.floor(Date.now() / 1000) + LINK_HOURS * 3600;
-  const s = crypto.createHmac("sha256", FILE_SECRET).update(`${fileId}.${e}`).digest("base64url");
-  return `/api/v2/files/${fileId}?e=${e}&s=${s}`;
+// Signature d'un lien (fichier, export PDF) : valable jusqu'à e (secondes), vérifiée sans base de données.
+function sign(key, seconds) {
+  const e = Math.floor(Date.now() / 1000) + seconds;
+  return { e, s: crypto.createHmac("sha256", FILE_SECRET).update(`${key}.${e}`).digest("base64url") };
 }
-function validSignature(fileId, e, s) {
+function validSignature(key, e, s) {
   if (!/^\d{10}$/.test(String(e)) || Number(e) < Date.now() / 1000 || typeof s !== "string") return false;
-  const want = crypto.createHmac("sha256", FILE_SECRET).update(`${fileId}.${e}`).digest("base64url");
+  const want = crypto.createHmac("sha256", FILE_SECRET).update(`${key}.${e}`).digest("base64url");
   return s.length === want.length && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(want));
+}
+function signed(fileId) {
+  const { e, s } = sign(fileId, LINK_HOURS * 3600);
+  return `/api/v2/files/${fileId}?e=${e}&s=${s}`;
 }
 
 module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
@@ -321,6 +325,9 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
   }));
 
   // Ce qu'une personne retirée garde : ses propres envois d'avant le retrait.
+  /* ---------------------------------------------------------------- récapitulatif PDF (sprint 5) */
+  require("./export")(r, { auth, wrap, fail, access, sign, validSignature, membership, DIR });
+
   r.get("/projects/:id/mine", auth, wrap(async (req, res) => {
     const m = await membership(req.params.id, req.user.id);
     if (!m || !m.removed_at) fail(404, "Chantier introuvable.");
@@ -331,3 +338,5 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
   }));
 };
 module.exports.signed = signed;
+// Efface du disque les fichiers dont les lignes ont été supprimées (suppression d'un compte et de ses chantiers).
+module.exports.removeStored = (keys) => { for (const k of keys) if (/^[\w.-]+$/.test(k)) fs.rmSync(path.join(DIR, k), { force: true }); };

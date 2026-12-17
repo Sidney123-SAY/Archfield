@@ -23,6 +23,14 @@ Nouvelle base du serveur, sur PostgreSQL. Elle remplace peu à peu l'ancienne AP
 | `GET /invitations/:token`, `POST /invitations/:token/accept` | Page d'invitation, accepter |
 | `POST /devices`, `POST /devices/remove` | Téléphone qui reçoit les notifications (jeton Firebase) ; `POST /auth/logout` avec `device_token` l'oublie aussi |
 
+| `GET /projects/:id/export.pdf`, `POST /projects/:id/export-link` | Récapitulatif PDF (session, ou lien signé de 10 minutes pour le téléphone) |
+
+### Rappel du rapport (sprint 5, `rappels.js`)
+
+À 17 h heure du chantier (fuseau selon le pays), sauf le dimanche, si aucun rapport n'est arrivé dans la journée, la
+personne sur place reçoit une notification. Un seul rappel par chantier et par jour. `REPORT_REMINDER=off` le coupe,
+`REPORT_REMINDER_HOUR` change l'heure.
+
 ### Notifications (sprint 4, `notify.js`)
 
 Envoyées par Firebase (`FCM_SERVICE_ACCOUNT_FILE` ou `FCM_SERVICE_ACCOUNT_JSON`, sur le serveur seulement). Sans clé,
@@ -36,4 +44,4 @@ rien ne part. Jamais à l'auteur de l'action, jamais à une personne retirée, j
 | Approuvé ou contesté | l'auteur du document | le document |
 | Message ou demande de vidéo | toutes les autres personnes | Échanges |
 
-Tests : `test/core.test.js`, `test/suivi.test.js`, `test/notify.test.js` (`npm test`).
+Tests : `test/core.test.js`, `test/suivi.test.js`, `test/notify.test.js`, `test/sprint5.test.js` (`npm test`).

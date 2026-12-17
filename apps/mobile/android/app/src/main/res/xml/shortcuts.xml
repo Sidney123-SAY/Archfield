@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raccourcis de l'icône (appui long sur Archfield). Ils ouvrent le dernier chantier consulté (voir apps/app/src/native.jsx). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="nouveau_rapport"
+        android:enabled="true"
+        android:icon="@drawable/ic_raccourci_photo"
+        android:shortcutShortLabel="@string/raccourci_rapport_court"
+        android:shortcutLongLabel="@string/raccourci_rapport">
+        <intent android:action="android.intent.action.VIEW" android:data="archfield://raccourci/nouveau-rapport"
+            android:targetPackage="com.archfield.app" android:targetClass="com.archfield.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="echanges"
+        android:enabled="true"
+        android:icon="@drawable/ic_raccourci_echanges"
+        android:shortcutShortLabel="@string/raccourci_echanges"
+        android:shortcutLongLabel="@string/raccourci_echanges">
+        <intent android:action="android.intent.action.VIEW" android:data="archfield://raccourci/echanges"
+            android:targetPackage="com.archfield.app" android:targetClass="com.archfield.app.MainActivity" />
+    </shortcut>
+</shortcuts>

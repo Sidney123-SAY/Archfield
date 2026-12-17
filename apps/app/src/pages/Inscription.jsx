@@ -65,7 +65,7 @@ export default function Inscription() {
           after={f.password2 ? <span className={same ? "af-ok" : "af-error"} style={{ fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", margin: 0, marginRight: 34 }}>{same ? "✓ Identiques" : "Différents"}</span> : null} />
         <button type="button" className={"af-check" + (ok ? " on" : "")} onClick={() => setOk(!ok)} aria-pressed={ok}>
           <span className="box"><Icon name="check" /></span>
-          <span>J'accepte les <a href="/mentions-legales" target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>conditions d'utilisation</a> et la <a href="/confidentialite" target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>politique de confidentialité</a>.</span>
+          <span>J'accepte les <a href={import.meta.env.BASE_URL + "conditions"} onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push("/conditions"); }}>conditions d'utilisation</a> et la <a href={import.meta.env.BASE_URL + "confidentialite"} onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push("/confidentialite"); }}>politique de confidentialité</a>.</span>
         </button>
         {error && <p className="af-error" role="alert">{error}</p>}
         <Btn busy={busy} disabled={!canGo}>Créer mon compte</Btn>

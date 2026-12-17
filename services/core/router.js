@@ -162,7 +162,10 @@ r.patch("/me", auth, wrap(async (req, res) => {
 // supprimés avec lui ; les personnes qui les suivaient perdent l'accès.
 r.delete("/me", auth, S.limit("delete-me", 5, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
   if (!(await S.checkPassword(req.body?.password, req.user.password_hash))) fail(403, "Mot de passe incorrect.");
+  // Les photos et documents des chantiers créés par ce compte sont effacés du disque, pas seulement de la base.
+  const stored = await all("SELECT f.storage_key FROM files f JOIN projects p ON p.id = f.project_id WHERE p.owner_id = $1", [req.user.id]);
   await query("DELETE FROM users WHERE id = $1", [req.user.id]);
+  require("./suivi").removeStored(stored.map((f) => f.storage_key));
   clearCookie(res);
   res.json({ ok: true });
 }));

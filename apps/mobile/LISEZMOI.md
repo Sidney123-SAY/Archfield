@@ -37,6 +37,15 @@ préférez votre nom de domaine à l'envers (par exemple `com.monentreprise.arch
    politique de confidentialité (`https://VOTRE-DOMAINE/confidentialite`), formulaire « Sécurité des données ».
 5. Compte personnel : test fermé avec au moins 12 testeurs pendant 14 jours avant la publication.
 
+## Raccourcis et PDF
+
+- Appui long sur l'icône (Android) : « Nouveau rapport » et « Échanges », qui ouvrent le dernier chantier consulté
+  (`android/app/src/main/res/xml/shortcuts.xml`, liens `archfield://raccourci/...`).
+- Le récapitulatif PDF s'ouvre dans le navigateur du téléphone (extension `@capacitor/browser`), d'où on peut
+  l'enregistrer ou le partager.
+
+Après une mise à jour du dépôt : `npm --prefix apps/mobile install` puis `npx --prefix apps/mobile cap sync`.
+
 ## Icônes et écran de démarrage
 
 Toutes les icônes (Android, iPhone, web, favicon, notification) et les écrans de démarrage viennent du signe Archfield,

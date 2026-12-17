@@ -1226,6 +1226,7 @@ if (require.main === module) {
   cleanup();
   setInterval(cleanup, 60 * 60e3);
   if (process.env.REPORTS !== "off") startScheduler();
+  require("../core/rappels").start(); // rappel du rapport du jour (nouvelle application)
 }
 
 module.exports = app;

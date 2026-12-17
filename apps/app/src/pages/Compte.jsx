@@ -55,6 +55,9 @@ export default function Compte() {
       </div>
       <div className="af-spacer" />
       <button className="af-btn ghost" onClick={out}><Icon name="logout" size={20} /> Se déconnecter</button>
+      <p className="af-small af-center">
+        <button className="af-link" onClick={() => router.push("/conditions")}>Conditions d'utilisation</button> · <button className="af-link" onClick={() => router.push("/confidentialite")}>Confidentialité</button>
+      </p>
       <button className="af-link muted" style={{ color: "var(--af-red)" }} onClick={() => setDel(true)}>Supprimer mon compte</button>
 
       <IonModal isOpen={del} onDidDismiss={() => { setDel(false); setPassword(""); setError(""); }} initialBreakpoint={1} breakpoints={[0, 1]} className="af-sheet">

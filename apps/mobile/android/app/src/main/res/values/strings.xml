@@ -4,4 +4,7 @@
     <string name="title_activity_main">Archfield</string>
     <string name="package_name">com.archfield.app</string>
     <string name="custom_url_scheme">com.archfield.app</string>
+    <string name="raccourci_rapport">Nouveau rapport du jour</string>
+    <string name="raccourci_rapport_court">Nouveau rapport</string>
+    <string name="raccourci_echanges">Échanges</string>
 </resources>

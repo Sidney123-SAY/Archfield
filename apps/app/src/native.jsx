@@ -23,6 +23,29 @@ const store = {
 const TOKEN = "af-push-token", ASKED = "af-push-asked";
 export const deviceToken = () => store.get(TOKEN);
 
+// Dernier chantier ouvert : sert aux raccourcis de l'icône (« Nouveau rapport », « Échanges »).
+export const rememberChantier = (id, role) => store.set("af-last-chantier", JSON.stringify({ id, role }));
+const lastChantier = () => { try { return JSON.parse(store.get("af-last-chantier") || "null"); } catch { return null; } };
+
+// Récapitulatif PDF. Navigateur : un nouvel onglet avec la session. Téléphone : un lien signé (10 minutes), ouvert dans
+// le navigateur du téléphone, qui sait afficher, enregistrer et partager un PDF (WhatsApp, e-mail).
+export async function openPdf(projectId) {
+  const Browser = plugin("Browser");
+  if (!Browser) { window.open(`/api/v2/projects/${projectId}/export.pdf`, "_blank", "noopener"); return; }
+  const { url } = await api(`/projects/${projectId}/export-link`, { method: "POST" });
+  await Browser.open({ url: location.origin + url });
+}
+
+// Raccourcis de l'icône (appui long, Android) : archfield://raccourci/nouveau-rapport ou archfield://raccourci/echanges.
+function shortcutPath(url) {
+  const m = String(url || "").match(/^archfield:\/\/raccourci\/(nouveau-rapport|echanges)$/);
+  if (!m) return null;
+  const last = lastChantier();
+  if (!last?.id || !/^[0-9a-f-]{36}$/i.test(last.id)) return "/chantiers";
+  if (m[1] === "nouveau-rapport") return last.role === "viewer" ? `/chantier/${last.id}` : `/chantier/${last.id}/nouveau-rapport`;
+  return `/chantier/${last.id}/echanges`;
+}
+
 export default function NativeBridge() {
   const router = useIonRouter();
   const routerRef = useRef(router);
@@ -43,6 +66,10 @@ export default function NativeBridge() {
       else App.minimizeApp();
     });
     document.addEventListener("ionBackButton", onBack);
+    // Raccourci touché : application déjà ouverte (appUrlOpen) ou lancée par le raccourci (getLaunchUrl).
+    const go = (url) => { const to = shortcutPath(url); if (to) routerRef.current.push(to, "forward"); };
+    subs.push(App.addListener("appUrlOpen", ({ url }) => go(url)));
+    App.getLaunchUrl?.().then((r) => r?.url && go(r.url)).catch(() => {});
     let leftAt = 0;
     subs.push(App.addListener("appStateChange", ({ isActive }) => {
       if (!isActive) { leftAt = Date.now(); return; }
