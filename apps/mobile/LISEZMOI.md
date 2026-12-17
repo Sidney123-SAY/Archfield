@@ -44,7 +44,7 @@ préférez votre nom de domaine à l'envers (par exemple `com.monentreprise.arch
 - Le récapitulatif PDF s'ouvre dans le navigateur du téléphone (extension `@capacitor/browser`), d'où on peut
   l'enregistrer ou le partager.
 
-Après une mise à jour du dépôt : `npm --prefix apps/mobile install` puis `npx --prefix apps/mobile cap sync`.
+Après une mise à jour du dépôt : `npm run mobile:installer` puis `npm run mobile:local` (ou `npm run mobile:sync`).
 
 ## Icônes et écran de démarrage
 
