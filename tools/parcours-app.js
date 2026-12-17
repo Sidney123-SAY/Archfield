@@ -24,7 +24,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   const browser = await chromium.launch();
   const errors = [];
   const mk = async () => {
-    const ctx = await browser.newContext({ ...devices["Pixel 7"], deviceScaleFactor: 1, permissions: ["clipboard-read", "clipboard-write"] });
+    const ctx = await browser.newContext({ ...devices["Pixel 7"], deviceScaleFactor: 1, permissions: ["clipboard-read", "clipboard-write", "geolocation"], geolocation: { latitude: 6.37, longitude: 2.39 } });
     const page = await ctx.newPage();
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push("pageerror " + e.message));
@@ -37,6 +37,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
 
   // 1. Le client
   const a = await mk();
+  global.__pages = [a];
   await a.goto(B + "/v1/");
   await a.waitForSelector("text=Je fais construire"); await shot(a, "01-bienvenue");
   await click(a, "Je fais construire");
@@ -66,6 +67,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
 
   // 2. Le chef ouvre le lien
   const k = await mk();
+  global.__pages.push(k);
   await k.goto(inv.link);
   await k.waitForSelector("text=Awa Kossi vous invite"); await shot(k, "08-invitation");
   await click(k, "Accepter et créer mon compte");
@@ -83,8 +85,58 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await k.waitForSelector(".af-poster >> text=Villa Awa"); await shot(k, "09-chantier-chef");
   await k.goto(B + "/v1/accueil"); await k.waitForSelector("text=Bonjour Koffi"); await shot(k, "10-accueil-chef");
 
+  // 2 bis. Le chef : étapes, rapport du jour avec photos, devis
+  const id = new URL(k.url()).pathname.split("/").filter(Boolean)[2] || (await k.evaluate(() => fetch("/api/v2/projects").then((r) => r.json()))).projects[0].id;
+  await k.goto(B + `/v1/chantier/${id}/etapes`); await k.waitForSelector("text=Partir des étapes habituelles");
+  await click(k, "Partir des étapes habituelles"); await k.waitForSelector("input[value='Fondations']"); await shot(k, "10a-etapes");
+  await k.goto(B + `/v1/chantier/${id}/nouveau-rapport`); await k.waitForSelector("text=Le rapport du jour");
+  const photoPath = path.join(DATA, "photo.jpg");
+  await k.evaluate(async () => {
+    const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const g = c.getContext("2d");
+    const grd = g.createLinearGradient(0, 0, 0, 900); grd.addColorStop(0, "#7aa7d6"); grd.addColorStop(1, "#b98b5e"); g.fillStyle = grd; g.fillRect(0, 0, 1200, 900);
+    g.fillStyle = "#8d8d8d"; g.fillRect(150, 420, 900, 380); g.fillStyle = "#5c5c5c"; for (let i = 0; i < 9; i++) g.fillRect(170 + i * 100, 440, 70, 340);
+    window.__photo = c.toDataURL("image/jpeg", 0.85);
+  });
+  fs.writeFileSync(photoPath, Buffer.from((await k.evaluate(() => window.__photo)).split(",")[1], "base64"));
+  await visible(k).locator("input[type=file]").setInputFiles([photoPath, photoPath]);
+  await k.waitForSelector("text=prises sur le chantier");
+  for (let i = 0; i < 3; i++) await visible(k).getByRole("button", { name: "Plus (Avancement global)" }).click();
+  await visible(k).locator("textarea").fill("Fouilles terminées, béton de propreté demain.");
+  await shot(k, "10b-rapport");
+  await click(k, "Envoyer le rapport");
+  await k.waitForSelector("text=Fouilles terminées"); await shot(k, "10c-journal");
+  await k.goto(B + `/v1/chantier/${id}/nouveau-document?type=devis`); await k.waitForSelector("text=Nouveau devis");
+  await fill(k, "Quoi", "Ciment, 48 sacs"); await fill(k, "Montant", "312000"); await fill(k, "Fournisseur", "Quincaillerie Dossou");
+  await visible(k).locator("input[type=file]").setInputFiles(photoPath);
+  await click(k, "Envoyer le devis"); await k.waitForSelector("text=En attente"); await shot(k, "10d-devis");
+
+  // 2 ter. Le client : accueil avec la photo, conteste le devis ; le chef en renvoie un ; le client approuve. Échanges.
+  await a.goto(B + `/v1/chantier/${id}`); await a.waitForSelector("text=À valider (1)"); await shot(a, "10e-accueil-client");
+  await visible(a).locator(".af-li", { hasText: "Ciment" }).click();
+  await a.waitForSelector("text=Approuver le devis"); await shot(a, "10f-devis-client");
+  await click(a, "Contester"); await a.waitForSelector("text=Qu'est-ce qui ne va pas");
+  await a.locator("ion-modal textarea").fill("Trop cher : 6 000 F le sac ailleurs.");
+  await a.locator("ion-modal").getByRole("button", { name: "Contester" }).click();
+  await a.waitForSelector("text=« Trop cher");
+  await k.goto(B + `/v1/chantier/${id}`); await k.waitForSelector("text=À reprendre"); await shot(k, "10g-chef-a-reprendre");
+  await visible(k).locator(".af-li", { hasText: "Ciment" }).click();
+  await click(k, "Envoyer un nouveau devis"); await visible(k).locator(".af-note", { hasText: "Contesté" }).waitFor();
+  await fill(k, "Montant", "288000"); await click(k, "Envoyer le devis"); await visible(k).getByText("Remplace le devis contesté").waitFor();
+  await a.goto(B + `/v1/chantier/${id}/couts`); await a.waitForSelector("text=288 000 F");
+  await visible(a).locator(".af-li", { hasText: "En attente" }).click();
+  await click(a, "Approuver le devis"); await a.waitForSelector(".af-tag >> text=Approuvé");
+  await a.goto(B + `/v1/chantier/${id}/couts`); await a.waitForSelector("text=Reste sur le budget"); await shot(a, "10h-couts");
+  await a.goto(B + `/v1/chantier/${id}/echanges`); await a.waitForSelector("text=Aucun message");
+  await visible(a).getByRole("button", { name: "Demander une vidéo du chantier" }).click();
+  await a.locator(".af-composer textarea").fill("Merci pour les photos !"); await a.locator(".af-composer").getByRole("button", { name: "Envoyer" }).click();
+  await a.waitForSelector(".af-bubble >> text=Merci pour les photos");
+  await k.goto(B + `/v1/chantier/${id}/echanges`); await k.waitForSelector(".af-bubble >> text=Demande de vidéo");
+  await k.locator(".af-composer textarea").fill("Je vous envoie la vidéo ce soir."); await k.locator(".af-composer").getByRole("button", { name: "Envoyer" }).click();
+  await a.waitForSelector(".af-bubble >> text=vidéo ce soir", { timeout: 15000 }); await shot(a, "10i-echanges");
+  await a.goto(B + `/v1/chantier/${id}`); await a.waitForSelector(".af-big"); await shot(a, "10j-accueil-client-photo");
+
   // 3. Le client retire le chef
-  await a.reload(); await a.waitForSelector("text=Koffi Dossou");
+  await a.goto(B + `/v1/chantier/${id}`); await a.waitForSelector("text=Koffi Dossou");
   await visible(a).getByRole("button", { name: "Gérer" }).click();
   await a.waitForSelector("text=Retirer l'accès"); await shot(a, "11-acces");
   await click(a, "Retirer l'accès");
@@ -95,7 +147,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await k.goto(B + "/v1/accueil"); await k.waitForSelector("text=Bonjour Koffi");
   await k.goto(B + "/v1/chantiers"); await k.waitForSelector("text=Retiré"); await shot(k, "14-chantiers-chef");
   await visible(k).locator(".af-li").first().click();
-  await k.waitForSelector("text=vous a retiré"); await shot(k, "15-chef-retire");
+  await k.waitForSelector("text=vous a retiré"); await k.waitForSelector("text=Vos derniers rapports"); await shot(k, "15-chef-retire");
 
   // 4. Compte, connexion
   await a.goto(B + "/v1/compte"); await a.waitForSelector("text=Supprimer mon compte"); await shot(a, "16-compte");
@@ -108,4 +160,6 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   if (real.length) throw new Error("Erreurs dans la page : " + real.join(" | "));
   console.log("Parcours de l'application : OK");
   await browser.close();
-})().then(stop, (e) => { console.error("ÉCHEC :", e.message.split("\n").slice(0, 6).join("\n")); stop(); process.exit(1); });
+})().then(stop, async (e) => {
+  if (OUT) for (const [i, p] of (global.__pages || []).entries()) await p.screenshot({ path: OUT + `echec-${i}.png` }).catch(() => {});
+  console.error("ÉCHEC :", e.message.split("\n").slice(0, 6).join("\n")); stop(); process.exit(1); });

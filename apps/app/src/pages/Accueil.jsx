@@ -2,7 +2,8 @@ import { useIonRouter, IonRefresher, IonRefresherContent } from "@ionic/react";
 import { useSession } from "../session";
 import { useProjects } from "../useProjects";
 import { KIND, LABEL, initials, money } from "../format";
-import { Icon, Spinner, Screen } from "../ui";
+import Poster from "../components/Poster";
+import { Icon, Screen, Spinner } from "../ui";
 
 export default function Accueil() {
   const router = useIonRouter();
@@ -28,12 +29,11 @@ export default function Accueil() {
       {error && <p className="af-error" role="alert">{error}</p>}
 
       {mine.map((p, i) => i === 0 ? (
-        <button key={p.id} className="af-poster" style={{ textAlign: "left", color: "inherit", cursor: "pointer" }} onClick={() => go(p)}>
-          <svg className="af-poster-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M3 11 12 3.5 21 11" /><path d="M5 9.5V20h14V9.5" /><path d="M10 20v-6h4v6" /></svg>
-          <div className="af-eyebrow" style={{ color: "#D1D1D6" }}>{[p.city, KIND[p.kind]].filter(Boolean).join(" · ")}</div>
-          <h2>{p.name}</h2>
-          <p>{p.budget ? `Budget ${money(p.budget, p.currency)}` : "Mon chantier"}</p>
-        </button>
+        <Poster key={p.id} onClick={() => go(p)} photo={p.photo}>
+          <div className="af-eyebrow" style={{ color: "#E5E5EA" }}>{[p.city, KIND[p.kind]].filter(Boolean).join(" · ")}</div>
+          <h2 style={{ margin: "4px 0", fontSize: 38, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>{p.name}</h2>
+          <p style={{ margin: 0, color: "#D1D1D6" }}>{p.budget ? `Budget ${money(p.budget, p.currency)}` : "Mon chantier"}</p>
+        </Poster>
       ) : null)}
       {mine.length > 1 && (
         <div className="af-list">
@@ -53,7 +53,8 @@ export default function Accueil() {
           </div>
           <div className="af-rail">
             {follow.slice(0, 3).map((p) => (
-              <button key={p.id} className="af-tile" onClick={() => go(p)}>
+              <button key={p.id} className="af-tile" onClick={() => go(p)}
+                style={p.photo ? { backgroundImage: `linear-gradient(180deg, rgba(11,11,12,0.1) 30%, rgba(11,11,12,0.9) 100%), url("${p.photo}")`, backgroundSize: "cover", backgroundPosition: "center" } : null}>
                 <span className="af-tag" style={{ alignSelf: "flex-start", marginBottom: "auto" }}>{LABEL[p.my_label] || "Suivi"}</span>
                 <b>{p.name}</b><small>{[p.city, KIND[p.kind]].filter(Boolean).join(" · ")}</small>
               </button>

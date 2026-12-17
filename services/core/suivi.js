@@ -208,12 +208,12 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
 
   /* ---------------------------------------------------------------- devis et factures */
   async function docsWith(where, params) {
-    const rows = await all(`SELECT d.*, a.first_name AS a_first, a.last_name AS a_last, c.first_name AS c_first FROM documents d
-      LEFT JOIN users a ON a.id = d.author_id LEFT JOIN users c ON c.id = d.decided_by WHERE ${where} ORDER BY d.created_at DESC LIMIT 200`, params);
+    const rows = await all(`SELECT d.*, a.first_name AS a_first, a.last_name AS a_last, c.first_name AS c_first, f.mime AS file_mime FROM documents d
+      LEFT JOIN users a ON a.id = d.author_id LEFT JOIN users c ON c.id = d.decided_by LEFT JOIN files f ON f.id = d.file_id WHERE ${where} ORDER BY d.created_at DESC LIMIT 200`, params);
     return rows.map((d) => ({
       id: d.id, kind: d.kind, title: d.title, supplier: d.supplier, amount: Number(d.amount), currency: d.currency, note: d.note,
       status: d.status, decided_at: d.decided_at, decision_note: d.decision_note, decided_by: d.c_first || null, replaces_id: d.replaces_id,
-      file: d.file_id ? { url: signed(d.file_id) } : null, created_at: d.created_at,
+      file: d.file_id ? { url: signed(d.file_id), type: d.file_mime } : null, created_at: d.created_at,
       author: d.author_id ? { id: d.author_id, name: `${d.a_first} ${d.a_last}` } : null
     }));
   }
@@ -322,3 +322,4 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
     });
   }));
 };
+module.exports.signed = signed;

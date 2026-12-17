@@ -3,14 +3,14 @@ export class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
-export async function api(path, { method = "GET", body } = {}) {
+export async function api(path, { method = "GET", body, form } = {}) {
   let r;
   try {
     r = await fetch("/api/v2" + path, {
       method,
       credentials: "same-origin",
       headers: body ? { "Content-Type": "application/json" } : {},
-      body: body ? JSON.stringify(body) : undefined
+      body: form || (body ? JSON.stringify(body) : undefined)
     });
   } catch {
     throw new ApiError(0, "Pas de connexion. Vérifiez internet puis réessayez.");

@@ -16,6 +16,18 @@ const paths = {
   sms: <><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h8" /></>,
   link: <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>,
   logout: <><path d="M15 4h4v16h-4" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>,
+  book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /></>,
+  chat: <path d="M4 5h16v11H9l-5 4z" />,
+  receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>,
+  steps: <><path d="M4 6h3M4 12h3M4 18h3" /><path d="M10 6h10M10 12h10M10 18h10" /></>,
+  camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
+  pin: <><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>,
+  minus: <path d="M5 12h14" />,
+  send: <><path d="M4 12 20 4l-4 16-4-7z" /><path d="m12 13 8-9" /></>,
+  video: <><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10 5-3v10l-5-3" /></>,
+  trash: <><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>,
+  file: <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></>,
+  close: <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>,
   people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6" /><circle cx="17" cy="9" r="2.5" /><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5" /></>
 };
 
@@ -30,12 +42,14 @@ export function Icon({ name, className, size }) {
 }
 
 // Un écran : IonPage (transitions et glisser-retour sur iPhone) + contenu centré.
-export function Screen({ children, className = "" }) {
+// after : contenu hors défilement (barre d'onglets, zone de saisie des échanges).
+export function Screen({ children, className = "", after, contentRef, bg }) {
   return (
     <IonPage>
-      <IonContent fullscreen>
+      <IonContent fullscreen ref={contentRef} className={bg ? "af-bg-photo" : undefined}>
         <div className={"af-page " + className}>{children}</div>
       </IonContent>
+      {after}
     </IonPage>
   );
 }

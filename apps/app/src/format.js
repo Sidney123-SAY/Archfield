@@ -19,3 +19,12 @@ export function strength(pw) {
   const extra = (pw.length >= 14) + /[^A-Za-z0-9]/.test(pw) + (/[a-z]/.test(pw) && /[A-Z]/.test(pw));
   return extra >= 2 ? { n: 3, text: "Solide" } : { n: 2, text: "Correct" };
 }
+export const timeFr = (d) => new Intl.DateTimeFormat("fr-FR", { hour: "numeric", minute: "2-digit" }).format(new Date(d)).replace(":", " h ");
+export function ago(d) {
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 90) return "à l'instant";
+  if (s < 3600) return `il y a ${Math.round(s / 60)} min`;
+  if (s < 86400 && new Date(d).toDateString() === new Date().toDateString()) return `il y a ${Math.round(s / 3600)} h`;
+  return dayFr(d);
+}
+export const DOC_STATUS = { pending: "En attente", approved: "Approuvé", contested: "Contesté", withdrawn: "Retiré" };
