@@ -53,6 +53,10 @@ app.use((req, res, next) => {
   next();
 });
 
+// API V1 (PostgreSQL) : comptes, chantiers, invitations. Elle gère elle-même l'origine des requêtes
+// (cookie : même site exigé ; application mobile : jeton Bearer) et ses limites.
+app.use("/api/v2", require("../core/router"));
+
 // Les requêtes qui modifient des données doivent venir du site lui-même.
 app.use("/api", (req, res, next) => {
   if (req.method === "GET" || req.method === "HEAD") return next();
