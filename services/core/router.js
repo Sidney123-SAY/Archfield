@@ -192,10 +192,16 @@ r.get("/projects", auth, wrap(async (req, res) => {
   const rows = await all(`SELECT p.*, m.role, m.label, m.joined_at, m.removed_at, m.hidden_at, u.first_name AS removed_by_name
     FROM project_members m JOIN projects p ON p.id = m.project_id LEFT JOIN users u ON u.id = m.removed_by
     WHERE m.user_id = $1 AND m.hidden_at IS NULL ORDER BY COALESCE(m.removed_at, p.created_at) DESC`, [req.user.id]);
+  // Dernière photo de chaque chantier suivi (affiche de l'accueil).
+  const activeIds = rows.filter((p) => !p.removed_at).map((p) => p.id);
+  const photos = activeIds.length ? await all(`SELECT DISTINCT ON (r.project_id) r.project_id, p.file_id FROM reports r
+    JOIN report_photos p ON p.report_id = r.id WHERE r.project_id = ANY($1::uuid[]) ORDER BY r.project_id, r.created_at DESC, p.position`, [activeIds]) : [];
+  const { signed } = require("./suivi");
+  const photoOf = Object.fromEntries(photos.map((x) => [x.project_id, signed(x.file_id)]));
   res.json({
     projects: rows.map((p) => p.removed_at
       ? { id: p.id, name: p.name, city: p.city, status: "removed", removed_at: p.removed_at, removed_by: p.removed_by_name }
-      : { ...publicProject(p), status: p.finished_at ? "finished" : "active", my_role: p.role, my_label: p.label })
+      : { ...publicProject(p), status: p.finished_at ? "finished" : "active", my_role: p.role, my_label: p.label, photo: photoOf[p.id] || null })
   });
 }));
 

@@ -16,6 +16,13 @@ import Inviter from "./pages/Inviter";
 import Acces from "./pages/Acces";
 import Invitation from "./pages/Invitation";
 import Compte from "./pages/Compte";
+import Journal from "./pages/Journal";
+import NouveauRapport from "./pages/NouveauRapport";
+import Echanges from "./pages/Echanges";
+import Couts from "./pages/Couts";
+import Document from "./pages/Document";
+import NouveauDocument from "./pages/NouveauDocument";
+import Etapes from "./pages/Etapes";
 
 // iOS : transitions et glisser-retour d'iPhone ; Android : celles d'Android. Sur ordinateur, le style d'iPhone.
 setupIonicReact({ swipeBackEnabled: true, hardwareBackButton: true });
@@ -56,6 +63,13 @@ function Routes() {
       <Route path="/chantier/:id" element={<Private><Chantier /></Private>} />
       <Route path="/chantier/:id/inviter" element={<Private><Inviter /></Private>} />
       <Route path="/chantier/:id/acces" element={<Private><Acces /></Private>} />
+      <Route path="/chantier/:id/journal" element={<Private><Journal /></Private>} />
+      <Route path="/chantier/:id/nouveau-rapport" element={<Private><NouveauRapport /></Private>} />
+      <Route path="/chantier/:id/echanges" element={<Private><Echanges /></Private>} />
+      <Route path="/chantier/:id/couts" element={<Private><Couts /></Private>} />
+      <Route path="/chantier/:id/document/:docId" element={<Private><Document /></Private>} />
+      <Route path="/chantier/:id/nouveau-document" element={<Private><NouveauDocument /></Private>} />
+      <Route path="/chantier/:id/etapes" element={<Private><Etapes /></Private>} />
       <Route path="/compte" element={<Private><Compte /></Private>} />
       <Route path="/" element={<Navigate to="/accueil" replace />} />
       <Route path="*" element={<Navigate to="/accueil" replace />} />

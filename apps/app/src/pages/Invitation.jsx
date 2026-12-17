@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { api } from "../api";
 import { useSession } from "../session";
 import { KIND, initials } from "../format";
+import Poster from "../components/Poster";
 import { Btn, Field, Icon, Spinner, Screen, Back } from "../ui";
 
 const DOES = [
@@ -80,12 +81,12 @@ function InvitationToken({ token }) {
   return (
     <Screen>
       <div className="af-eyebrow" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}><Icon name="house" size={20} /><span style={{ color: "var(--af-text)", fontWeight: 800, fontSize: 16 }}>Archfield</span></div>
-      <div className="af-poster" style={{ minHeight: 250 }}>
+      <Poster style={{ minHeight: 300 }}>
         <span className="af-avatar lg" style={{ marginBottom: 12 }}>{initials(first, last)}</span>
-        <div className="af-eyebrow" style={{ color: "#D1D1D6" }}>{inv.inviter} vous invite</div>
-        <h2>{inv.project.name}</h2>
-        <p>{[inv.project.city, KIND[inv.project.kind]].filter(Boolean).join(" · ")} · pour suivre le chantier{inv.label === "proche" ? " en tant que proche" : ""}</p>
-      </div>
+        <div className="af-eyebrow" style={{ color: "#E5E5EA" }}>{inv.inviter} vous invite</div>
+        <h2 style={{ margin: "4px 0", fontSize: 38, lineHeight: 1, fontWeight: 800, letterSpacing: "-0.04em" }}>{inv.project.name}</h2>
+        <p style={{ margin: 0, color: "#D1D1D6" }}>{[inv.project.city, KIND[inv.project.kind]].filter(Boolean).join(" · ")} · pour suivre le chantier{inv.label === "proche" ? " en tant que proche" : ""}</p>
+      </Poster>
       <div className="af-section">Ce que vous ferez pour {who}</div>
       <div className="af-list">
         {DOES.map(([t, s]) => <div className="af-li" key={t} style={{ cursor: "default" }}><div><b>{t.replace("{who}", who)}</b><small>{s.replace("{who}", who)}</small></div></div>)}
