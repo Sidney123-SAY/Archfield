@@ -10,6 +10,7 @@ const { all, get, run, tx, UPLOAD_DIR } = require("./db");
 const { siteWithSummary, dashboard, stepStatus, DAY } = require("./analytics");
 const { sendReport, startScheduler } = require("./reports");
 const { sendMail, BASE_URL, mailEnabled } = require("./mail");
+const push = require("./push");
 const { checkCompany, publicCountries, siret: checkSiret, COUNTRIES } = require("./company");
 const space = require("./space");
 const money = require("./money");
@@ -930,12 +931,23 @@ api.post("/sites/:id/updates", limit("upload", 60, 60 * 60e3, (req) => "a" + req
       return uid;
     });
     const notified = visibility === "all" ? await notifyClient(s, get("SELECT * FROM artisans WHERE id = ?", s.artisan_id) || req.artisan, text || (topic === "rapport" ? "Rapport du jour" : "Nouvelles photos")) : false;
+    if (visibility === "all") push.sendTo(push.ownerOfSiteClient(s.id), { title: s.name, body: topic === "rapport" ? "Nouveau rapport du jour" : topic === "probleme" ? "Un point demande votre attention" : "Nouvelles photos du chantier", url: `/c/${s.client_token}` });
     res.status(201).json({ id, photos: photosF.length, audios: audiosF.length, notified, verify: v.status, note: v.note, visibility });
   } catch (e) {
     removeFiles(files.map((f) => f.filename));
     throw e;
   }
 }));
+
+// Notifications de l'application : le téléphone du compte connecté s'enregistre ; il se retire à la déconnexion.
+api.post("/devices", (req, res) => {
+  if (!push.register(push.ownerOfArtisan(req.artisan.id), req.body?.token, req.body?.platform)) fail(400, "Appareil non reconnu.");
+  res.status(201).json({ ok: true });
+});
+api.post("/devices/remove", (req, res) => {
+  push.unregister(req.body?.token);
+  res.json({ ok: true });
+});
 
 api.delete("/updates/:id", (req, res) => {
   const u = get("SELECT u.* FROM updates u JOIN sites si ON si.id = u.site_id WHERE u.id = ? AND si.artisan_id = ?", Number(req.params.id), req.artisan.id);
@@ -1052,7 +1064,15 @@ app.post("/api/c/:token/steps/:id/validate", limit("client-write", 30, 60e3), (r
     run("INSERT INTO updates (site_id, step_id, kind, created_at, seen_at) VALUES (?, ?, 'step_validated', ?, ?)", s.id, st.id, nowIso(), nowIso());
     startNextIfIdle(s.id, st.position);
   });
+  push.sendTo(push.ownerOfArtisan(s.artisan_id), { title: s.name, body: `Étape validée par ${s.client_short}`, url: `/app#chantier-${s.id}` });
   res.json({ ok: true });
+});
+
+// Notifications de l'application : le téléphone du client s'enregistre avec le lien de son chantier.
+app.post("/api/c/:token/devices", limit("client-write", 30, 60e3), (req, res) => {
+  const s = bySiteToken(req.params.token);
+  if (!push.register(push.ownerOfSiteClient(s.id), req.body?.token, req.body?.platform)) fail(400, "Appareil non reconnu.");
+  res.status(201).json({ ok: true });
 });
 
 // Le client confirme que la position enregistrée est bien celle de son chantier (voir space.confirmPosition).

@@ -12,3 +12,8 @@ data-test/
 
 # Réglages d'Android Studio / IntelliJ (propres à chaque PC)
 .idea/
+
+# Notifications Android : fichiers Firebase, à garder hors du dépôt
+google-services.json
+*service-account*.json
+firebase-adminsdk*.json

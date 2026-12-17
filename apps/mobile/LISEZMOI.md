@@ -52,8 +52,37 @@ Apple refuse les applications qui ne sont qu'un site dans une boîte : avant de 
 téléphone (notifications, appareil photo avec position, Face ID pour valider un paiement). Les abonnements se prennent
 sur le site, pas dans l'application iPhone.
 
+## Ce que fait l'application sur Android
+
+Le code est dans `apps/web/js/native.js` (côté site) et `android/app/src/main/AndroidManifest.xml` (autorisations).
+
+- **Bouton Retour** (triangle des 3 boutons, ou geste depuis le bord de l'écran) : ferme d'abord ce qui est ouvert
+  (fenêtre, clavier), puis revient à l'écran précédent. Sur un écran d'accueil, l'application passe en arrière-plan
+  comme avec le bouton Accueil, au lieu de revenir à la page de connexion.
+- **Bouton Accueil et applications récentes** (carré) : l'application reste ouverte en arrière-plan ; au retour après
+  plus d'une minute, l'écran se met à jour tout seul.
+- **Barres du système** : le contenu ne passe ni sous la barre d'état ni sous les 3 boutons (marges de sécurité).
+- **Notifications** : en bandeau par-dessus l'écran (pop-up), avec le son. L'application explique d'abord pourquoi,
+  quelques secondes après l'ouverture, puis Android demande l'accord. Refusé : redemandé au plus une fois par semaine.
+  Sur l'écran verrouillé, seul le titre s'affiche. Toucher la notification ouvre le bon écran.
+- **Appareil photo, micro, position** : demandés par Android au premier usage (photo, message vocal, position de la
+  photo). Le micro et la position demandent le site en **HTTPS** : ils ne marchent pas avec `mobile:local`
+  (adresse `http://`), mais avec un tunnel HTTPS ou le site en ligne.
+
+### Activer les notifications (Firebase, gratuit)
+
+1. <https://console.firebase.google.com> › Ajouter un projet (Google Analytics : pas nécessaire).
+2. Ajouter une application **Android**, nom du paquet `com.archfield.app`.
+3. Télécharger `google-services.json` et le placer dans `apps/mobile/android/app/` (il est ignoré par git).
+4. Paramètres du projet › **Comptes de service** › Générer une nouvelle clé privée. Sur le serveur, dans `.env` :
+   `FCM_SERVICE_ACCOUNT_FILE=/chemin/vers/ce-fichier.json`. Ce fichier est secret : jamais dans le dépôt ni dans un chat.
+5. `npm run mobile:sync`, puis ▶ dans Android Studio.
+
+Envois prévus : le client est prévenu d'un rapport, de nouvelles photos ou d'un point à voir ; le chef, quand le client
+valide une étape.
+
 ## À venir
 
-- Notifications push (nouvelle photo, étape à valider)
-- Appareil photo natif avec la position GPS
-- Face ID ou empreinte pour valider un paiement
+- Notifications pour les devis, les messages et les demandes de vidéo (avec les nouveaux écrans)
+- iPhone : notifications avec un compte Apple Developer
+- Empreinte ou visage pour ouvrir l'application

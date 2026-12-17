@@ -27,9 +27,29 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Notifications : petite icône blanche de la barre d'état, couleur ambre, canal par défaut -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_archfield" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_ambre" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="chantier" />
     </application>
 
-    <!-- Permissions -->
+    <!-- Permissions. Chacune est demandée au moment où elle sert, jamais au démarrage. -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Photos du chantier prises dans l'application -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Messages vocaux du chef de chantier -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Position de la photo : prouve qu'elle a été prise sur le chantier -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Notifications (Android 13 et plus les demande à l'utilisateur) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- L'application reste installable sur les appareils sans appareil photo ni GPS (tablettes) -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

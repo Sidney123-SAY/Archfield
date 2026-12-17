@@ -13,5 +13,17 @@
   "ios": {
     "backgroundColor": "#14263D",
     "contentInset": "always"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
   }
 }

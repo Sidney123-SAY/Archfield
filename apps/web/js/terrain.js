@@ -294,6 +294,7 @@
     me = account;
     document.body.classList.add("tr-body");
     window.addEventListener("hashchange", () => route().then(() => window.scrollTo(0, 0)));
+    window.addEventListener("archfield:resume", () => route()); // retour dans l'application Android
     window.addEventListener("online", () => flush());
     document.addEventListener("click", async (e) => {
       const b = e.target.closest("button");
