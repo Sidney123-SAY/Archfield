@@ -32,6 +32,8 @@ const TEMPLATES = {
 };
 
 const app = express();
+// Réponses compressées (gzip) : l'application passe de 1,5 Mo à environ 0,35 Mo sur le réseau.
+app.use(require("compression")());
 app.disable("x-powered-by");
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
 
@@ -1142,8 +1144,10 @@ app.get("/hors-connexion", page("offline.html"));
 // Nouvelle application (apps/app, Ionic React) servie sous /v1/ une fois construite (npm run app:build).
 // Les fichiers construits ont un nom qui change à chaque version : on peut les garder longtemps en cache.
 const APP_V1 = path.join(__dirname, "..", "..", "apps", "app", "dist");
-app.use("/v1/assets", express.static(path.join(APP_V1, "assets"), { maxAge: PROD ? "365d" : 0, immutable: PROD, fallthrough: false }));
-app.use("/v1/img", express.static(path.join(APP_V1, "img"), { maxAge: PROD ? "7d" : 0, fallthrough: false }));
+// Fichiers de l'application : leur nom contient leur empreinte (index-B_FXvo7l.js), ils ne changent donc jamais et
+// le téléphone les garde un an, même en test local : seul index.html est redemandé à chaque ouverture.
+app.use("/v1/assets", express.static(path.join(APP_V1, "assets"), { maxAge: "365d", immutable: true, fallthrough: false }));
+app.use("/v1/img", express.static(path.join(APP_V1, "img"), { maxAge: "7d", fallthrough: false }));
 // Icônes de l'application (onglet du navigateur, écran d'accueil de l'iPhone).
 for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png"]) app.get(`/v1/${f}`, (req, res) => res.sendFile(path.join(APP_V1, f), { maxAge: PROD ? "7d" : 0 }));
 app.get(["/v1", "/v1/*"], (req, res) => {
