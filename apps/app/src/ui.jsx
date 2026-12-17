@@ -114,3 +114,13 @@ export function useToast() {
   const [present] = useIonToast();
   return (message, color = "dark") => present({ message, duration: 3200, position: "bottom", color, cssClass: "af-toast" });
 }
+
+// Le signe Archfield (arche brisée et brique ambrée). Source unique des icônes : tools/icons.js.
+export function Logo({ size = 22, ink = "#F4F1EA" }) {
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" style={{ flex: "none" }}>
+      <path d="M26 86V56A48 48 0 0 1 50 14.4 48 48 0 0 1 74 56V86" fill="none" stroke={ink} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="36" y="56" width="28" height="10" rx="2" fill="#F2B544" />
+    </svg>
+  );
+}

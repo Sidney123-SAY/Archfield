@@ -1,12 +1,12 @@
 import { useIonRouter } from "@ionic/react";
-import { Screen, Icon } from "../ui";
+import { Screen, Logo } from "../ui";
 
 export default function Bienvenue() {
   const router = useIonRouter();
   return (
     <Screen bg>
       <div className="af-eyebrow" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, color: "#fff" }}>
-        <Icon name="house" size={20} /> <span style={{ fontSize: 16, fontWeight: 800 }}>Archfield</span>
+        <Logo size={24} /> <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-.02em" }}>Archfield</span>
       </div>
       <div className="af-spacer" style={{ minHeight: "38vh" }} />
       <h1 className="af-hero-title">Votre maison se construit. Vous la voyez chaque jour.</h1>
