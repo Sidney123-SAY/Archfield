@@ -1118,7 +1118,9 @@ app.get("/c/:token/media/:file", limit("client-media", 600, 60e3), (req, res) =>
 
 /* ---------- Pages ---------- */
 const page = (f) => (req, res) => res.sendFile(path.join(PUBLIC, f));
-app.get("/", page("index.html"));
+// L'application mobile (repérée par « ArchfieldApp » dans son User-Agent) ouvre toujours la nouvelle application,
+// même si son adresse de démarrage est restée sur la racine du site.
+app.get("/", (req, res, next) => (/ArchfieldApp/.test(req.get("user-agent") || "") ? res.redirect(302, "/v1/") : next()), page("index.html"));
 app.get(["/connexion", "/inscription", "/inscription/confirmer", "/inscription/code", "/inscription/email", "/mot-de-passe-oublie", "/reinitialiser", "/invitation/:code"], page("auth.html"));
 app.get("/paiement-test", page("paiement-test.html"));
 app.get("/admin", page("admin.html"));
