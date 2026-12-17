@@ -5,7 +5,7 @@ import { api } from "../api";
 import { useSession } from "../session";
 import { KIND, initials } from "../format";
 import Poster from "../components/Poster";
-import { Btn, Field, Icon, Spinner, Screen, Back } from "../ui";
+import { Btn, Field, Logo, Spinner, Screen, Back } from "../ui";
 
 const DOES = [
   ["Le rapport du jour", "Photos, avancement, ouvriers : une minute"],
@@ -80,7 +80,7 @@ function InvitationToken({ token }) {
   const [first, last] = inv.inviter.split(" ");
   return (
     <Screen>
-      <div className="af-eyebrow" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}><Icon name="house" size={20} /><span style={{ color: "var(--af-text)", fontWeight: 800, fontSize: 16 }}>Archfield</span></div>
+      <div className="af-eyebrow" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}><Logo size={24} /><span style={{ color: "var(--af-text)", fontWeight: 800, fontSize: 17, letterSpacing: "-.02em" }}>Archfield</span></div>
       <Poster style={{ minHeight: 300 }}>
         <span className="af-avatar lg" style={{ marginBottom: 12 }}>{initials(first, last)}</span>
         <div className="af-eyebrow" style={{ color: "#E5E5EA" }}>{inv.inviter} vous invite</div>

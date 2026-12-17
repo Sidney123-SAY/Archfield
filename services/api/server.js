@@ -1142,6 +1142,8 @@ app.get("/hors-connexion", page("offline.html"));
 const APP_V1 = path.join(__dirname, "..", "..", "apps", "app", "dist");
 app.use("/v1/assets", express.static(path.join(APP_V1, "assets"), { maxAge: PROD ? "365d" : 0, immutable: PROD, fallthrough: false }));
 app.use("/v1/img", express.static(path.join(APP_V1, "img"), { maxAge: PROD ? "7d" : 0, fallthrough: false }));
+// Icônes de l'application (onglet du navigateur, écran d'accueil de l'iPhone).
+for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png"]) app.get(`/v1/${f}`, (req, res) => res.sendFile(path.join(APP_V1, f), { maxAge: PROD ? "7d" : 0 }));
 app.get(["/v1", "/v1/*"], (req, res) => {
   const index = path.join(APP_V1, "index.html");
   if (!fs.existsSync(index)) return res.status(503).type("text").send("Application non construite : lancez npm run app:build.");

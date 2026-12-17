@@ -37,6 +37,11 @@ préférez votre nom de domaine à l'envers (par exemple `com.monentreprise.arch
    politique de confidentialité (`https://VOTRE-DOMAINE/confidentialite`), formulaire « Sécurité des données ».
 5. Compte personnel : test fermé avec au moins 12 testeurs pendant 14 jours avant la publication.
 
+## Icônes et écran de démarrage
+
+Toutes les icônes (Android, iPhone, web, favicon, notification) et les écrans de démarrage viennent du signe Archfield,
+dessiné dans `tools/icons.js`. Pour les refaire : `node tools/icons.js`. Ne pas les retoucher à la main.
+
 ## iPhone (App Store)
 
 Il faut un Mac avec Xcode, ou un service de compilation en ligne, et un compte Apple Developer (99 $ par an).
