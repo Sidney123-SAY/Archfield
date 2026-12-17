@@ -1149,7 +1149,7 @@ const APP_V1 = path.join(__dirname, "..", "..", "apps", "app", "dist");
 app.use("/v1/assets", express.static(path.join(APP_V1, "assets"), { maxAge: "365d", immutable: true, fallthrough: false }));
 app.use("/v1/img", express.static(path.join(APP_V1, "img"), { maxAge: "7d", fallthrough: false }));
 // Icônes de l'application (onglet du navigateur, écran d'accueil de l'iPhone).
-for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png"]) app.get(`/v1/${f}`, (req, res) => res.sendFile(path.join(APP_V1, f), { maxAge: PROD ? "7d" : 0 }));
+for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png", "manifest.webmanifest"]) app.get(`/v1/${f}`, (req, res) => res.sendFile(path.join(APP_V1, f), { maxAge: PROD ? "7d" : 0 }));
 app.get(["/v1", "/v1/*"], (req, res) => {
   const index = path.join(APP_V1, "index.html");
   if (!fs.existsSync(index)) return res.status(503).type("text").send("Application non construite : lancez npm run app:build.");
@@ -1162,7 +1162,7 @@ app.get("/i/:token", (req, res) => {
   res.redirect(302, `/v1/invitation/${req.params.token}`);
 });
 // Surveillance (UptimeRobot…) : répond « ok » si le serveur et la base répondent.
-app.get("/healthz", (req, res) => { get("SELECT 1"); res.type("text").send("ok"); });
+app.get("/healthz", wrap(async (req, res) => { get("SELECT 1"); await require("../core/db").query("SELECT 1"); res.type("text").send("ok"); }));
 // Service worker : sa version suit le contenu du site, pour que l'application installée se mette à jour seule.
 let swCache = { at: 0, body: "" };
 function siteVersion(dir = PUBLIC) {
@@ -1225,6 +1225,7 @@ function showPhoneAccess() {
 }
 
 if (require.main === module) {
+  require("../core/config").checkOrExit(); // en production : refuse de démarrer sans base, clé des liens, adresse https
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Archfield écoute sur http://localhost:${PORT}`);
     if (!PROD) showPhoneAccess();

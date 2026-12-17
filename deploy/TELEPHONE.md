@@ -6,6 +6,30 @@ On se connecte à Archfield avec un numéro de téléphone ou une adresse e-mail
 
 Le même code sert pour « Mot de passe oublié ».
 
+## Nouvelle application (`/v1/`) : Twilio SMS
+
+La nouvelle application envoie elle-même son code par SMS avec Twilio (le code est haché dans la base, Twilio ne fait
+que transporter le message). Dans `.env` sur le serveur :
+
+```
+TWILIO_ACCOUNT_SID=AC…
+TWILIO_AUTH_TOKEN=…
+TWILIO_FROM=Archfield
+```
+
+- `TWILIO_ACCOUNT_SID` et `TWILIO_AUTH_TOKEN` : page d'accueil de la console Twilio.
+- `TWILIO_FROM` : l'expéditeur affiché. **`Archfield`** (expéditeur alphanumérique) est accepté dans la plupart des
+  pays d'Afrique de l'Ouest et en France ; ailleurs (États-Unis, Canada), il faut un numéro Twilio (`+1…`, acheté dans
+  **Phone Numbers › Buy a number**).
+- Autorisez les pays visés dans **Messaging › Settings › Geo permissions** (Bénin, Côte d'Ivoire, Sénégal, Togo,
+  Cameroun, France, Belgique, Canada…).
+- Compte d'essai : il n'envoie qu'aux numéros vérifiés dans la console ; passez en payant avant d'inviter les testeurs.
+
+En production, sans ces trois lignes, aucun code ne part et le serveur l'annonce au démarrage. Le code n'est jamais
+écrit dans le journal en production.
+
+Les sections ci-dessous concernent l'ancienne version du site (Twilio Verify).
+
 ## Sans service d'envoi (tests)
 
 Si `SMS_PROVIDER` est vide, aucun message ne part :

@@ -29,7 +29,9 @@ async function deliver(target, code) {
       return true;
     }
   }
-  if (process.env.NODE_ENV !== "test") console.log(`[code] ${target} : ${code} (aucun service d'envoi configuré)`);
+  // En production, ni le code ni l'adresse complète ne vont dans le journal (le journal peut être lu par d'autres).
+  if (PROD) console.warn(`[code] aucun service d'envoi configuré pour ${target.startsWith("+") ? "les SMS" : "les e-mails"} : code non envoyé`);
+  else if (process.env.NODE_ENV !== "test") console.log(`[code] ${target} : ${code} (aucun service d'envoi configuré)`);
   return false;
 }
 

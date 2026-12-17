@@ -18,3 +18,12 @@ google-services.json
 *service-account*.json
 firebase-adminsdk*.json
 apps/app/dist/
+postgres/
+
+# Clés de signature des applications (Google Play, App Store) : jamais dans le dépôt
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+keystore.properties

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installe Archfield sur un serveur Ubuntu neuf (Oracle Cloud, Hetzner, OVH…), en une commande :
+# Installe Archfield sur un serveur Ubuntu neuf (Scaleway, OVH, Hetzner…), en une commande :
 #   git clone -b main https://github.com/Sidney123-SAY/Arcfield.git
 #   bash Arcfield/deploy/installer.sh
 # Le script demande l'adresse du site et un e-mail, puis fait tout le reste. On peut le relancer sans risque.
@@ -14,7 +14,7 @@ echo
 # 1. Questions (seulement si la configuration n'existe pas encore)
 if [ ! -f .env ]; then
   read -rp "Adresse du site, sans https (ex. archfield.duckdns.org) : " DOMAIN
-  read -rp "Votre e-mail (reçoit les demandes de visite de contrôle) : " CONTACT
+  read -rp "E-mail de contact (affiché dans les conditions d'utilisation, reçoit les alertes) : " CONTACT
   DOMAIN="${DOMAIN#https://}"; DOMAIN="${DOMAIN#http://}"; DOMAIN="${DOMAIN%/}"
   [ -n "$DOMAIN" ] || { echo "Il faut une adresse de site."; exit 1; }
 fi
@@ -22,7 +22,7 @@ fi
 # 2. Mises à jour de sécurité automatiques, blocage des attaques SSH, outils
 echo "-- Mises à jour de sécurité et outils…"
 sudo apt-get update -y -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq unattended-upgrades fail2ban git curl >/dev/null
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq unattended-upgrades fail2ban git curl openssl >/dev/null
 
 # Petit serveur (1 Go de mémoire, ex. Oracle E2.1.Micro) : 2 Go de mémoire de secours sur le disque (swap),
 # pour que la construction et la conversion des photos d'iPhone ne manquent pas de mémoire.
@@ -59,6 +59,12 @@ DEMO=off
 REPORTS=on
 TRUST_PROXY=1
 CONTACT_EMAIL=$CONTACT
+# SMS des codes de connexion (Twilio) : voir deploy/TELEPHONE.md
+# TWILIO_ACCOUNT_SID=
+# TWILIO_AUTH_TOKEN=
+# TWILIO_FROM=
+# Notifications sur les téléphones : fichier Firebase posé dans data/ (voir deploy/HEBERGEMENT.md, étape 8)
+# FCM_SERVICE_ACCOUNT_FILE=/data/firebase-compte-de-service.json
 # E-mails (Brevo…) : voir deploy/HEBERGEMENT.md, étape 7
 # SMTP_URL=
 # MAIL_FROM=Archfield <$CONTACT>
@@ -74,6 +80,13 @@ EOF
   echo "-- Configuration enregistrée dans .env"
 fi
 
+# 5 bis. Clés tirées au hasard sur ce serveur, jamais envoyées ailleurs (ajoutées aussi aux anciennes installations)
+add_secret() { grep -q "^$1=" .env || { echo "$1=$(openssl rand -hex 32)" >> .env; echo "-- Clé $1 créée"; }; }
+add_secret POSTGRES_PASSWORD   # mot de passe de la base PostgreSQL
+add_secret FILE_SECRET         # signature des liens de photos et de PDF
+chmod 600 .env
+mkdir -p data postgres
+
 # 6. Lancement (sudo : le droit d'utiliser Docker sans sudo ne vaut qu'à la prochaine connexion)
 echo "-- Construction et démarrage (1 à 3 minutes)…"
 sudo docker compose up -d --build
@@ -87,5 +100,6 @@ echo "== Terminé =="
 echo "Le site : https://$DOMAIN"
 echo "Le certificat HTTPS arrive dans la minute si l'adresse pointe bien vers ce serveur."
 echo "Vérifier : curl -s https://$DOMAIN/healthz   (doit répondre « ok »)"
+echo "L'application : https://$DOMAIN/v1/"
 echo "Mettre à jour plus tard : ./deploy/mettre-a-jour.sh"
 echo "Déconnectez-vous puis reconnectez-vous une fois pour utiliser « docker » sans « sudo »."

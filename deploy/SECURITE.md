@@ -59,3 +59,13 @@ Archfield garde des photos de maisons, des montants d'argent et la position de c
 - **Compte piraté** : changez le mot de passe (cela déconnecte les autres appareils), puis « Déconnecter mes autres appareils ».
 - **Lien privé partagé par erreur** : « Changer de lien » dans l'onglet Lien et rapports ; l'ancien cesse de marcher.
 - **Serveur compromis** : coupez-le (`docker compose down`), changez les secrets du `.env` (Google, SMTP), réinstallez un serveur propre et restaurez la dernière sauvegarde saine.
+
+## Garde-fous de la mise en ligne (nouvelle application)
+
+- En production, le serveur **refuse de démarrer** sans base PostgreSQL (`DATABASE_URL`), sans `FILE_SECRET` (32
+  caractères au moins) ou sans adresse `https://` (`BASE_URL`), et si `SHOW_TEST_CODES=on` (`services/core/config.js`).
+- Les codes de connexion ne sont **jamais** écrits dans le journal ni renvoyés à l'écran en production.
+- `POSTGRES_PASSWORD` et `FILE_SECRET` sont tirés au hasard **sur le serveur** par `deploy/installer.sh` ; `.env`,
+  les sauvegardes et le fichier Firebase sont lisibles par le seul administrateur (droits 600).
+- La base n'a aucun port ouvert vers l'extérieur : seule l'application lui parle, dans le réseau interne de Docker.
+- Le dépôt refuse les fichiers de clés (`.jks`, `.keystore`, `.p8`, `.p12`, fichiers Firebase).

@@ -1,7 +1,25 @@
-# Archfield en production sur un serveur Linux : l'application, et Caddy devant elle pour le HTTPS automatique
-# (certificat Let's Encrypt gratuit, renouvelé tout seul). Guide complet : deploy/HEBERGEMENT.md
-# Démarrer ou mettre à jour : docker compose up -d --build
+# Archfield en production sur un serveur Linux (Scaleway, OVH…) : la base PostgreSQL, l'application,
+# et Caddy devant elle pour le HTTPS automatique (certificat Let's Encrypt gratuit, renouvelé tout seul).
+# Guide complet : deploy/HEBERGEMENT.md — Démarrer ou mettre à jour : docker compose up -d --build
+#
+# Les mots de passe et clés sont dans .env (créé par deploy/installer.sh, lisible par vous seul), jamais dans ce fichier.
 services:
+  db:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: archfield
+      POSTGRES_USER: archfield
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Indiquez POSTGRES_PASSWORD dans le fichier .env (relancez deploy/installer.sh)}
+    volumes:
+      - ./postgres:/var/lib/postgresql/data   # la base : sauvegardée chaque nuit par deploy/sauvegarde.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U archfield -d archfield"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Aucun port ouvert vers l'extérieur : seule l'application parle à la base.
+
   app:
     build: .
     restart: unless-stopped
@@ -11,8 +29,14 @@ services:
       DATA_DIR: /data
       PORT: "3000"
       TRUST_PROXY: "1"
+      # Base du serveur par défaut ; pour une base gérée (Scaleway Managed Database…), mettez DATABASE_URL dans .env.
+      DATABASE_URL: ${DATABASE_URL:-postgres://archfield:${POSTGRES_PASSWORD}@db:5432/archfield}
     volumes:
-      - ./data:/data            # base de données et photos : à sauvegarder (deploy/sauvegarde.sh)
+      - ./data:/data            # photos, documents, ancienne base : sauvegardés par deploy/sauvegarde.sh
+    depends_on:
+      db:
+        condition: service_healthy
+
   caddy:
     image: caddy:2.8.4-alpine
     restart: unless-stopped
@@ -27,6 +51,7 @@ services:
       - caddy_config:/config
     depends_on:
       - app
+
 volumes:
   caddy_data:
   caddy_config:

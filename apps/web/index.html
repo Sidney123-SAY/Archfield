@@ -3,264 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14263D">
-<title>Archfield</title>
-<meta name="description" content="Archfield montre à celui qui fait construire ce qui est vraiment construit, avec des photos vérifiées, et ce que devient son argent, étape par étape.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Archfield">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/js/theme.js"></script>
+<meta name="theme-color" content="#0B0B0C">
+<title>Archfield · Suivi de chantier à distance</title>
+<meta name="description" content="Suivez la construction de votre maison au pays depuis votre téléphone : rapport du jour avec photos, étapes, devis à approuver et échanges avec votre chef de chantier.">
+<meta property="og:title" content="Archfield · Construire au pays, sans y être">
+<meta property="og:description" content="Le rapport du jour, les photos, les étapes et les devis de votre chantier, où que vous soyez.">
+<meta property="og:image" content="/v1/icon-512.png">
+<link rel="icon" href="/v1/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/v1/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
-<link rel="stylesheet" href="/css/app.css">
-<link rel="stylesheet" href="/css/landing.css">
-</head>
-<body class="lp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+<link rel="preload" as="image" href="/v1/img/villa-portrait.webp" media="(max-width: 760px)">
+<link rel="preload" as="image" href="/v1/img/villa.webp" media="(min-width: 761px)">
+<style>
+:root {
+  --noir: #0B0B0C; --chaux: #F4F1EA; --ambre: #F2B544; --ambre-fonce: #D9921A;
+  --encre: #17161A; --gris: #5E5A55; --ligne: #E3DED4; --carte: #FFFFFF;
+  --r: 18px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--chaux); color: var(--encre); font: 400 17px/1.55 "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: inherit; }
+img, svg { display: block; }
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-<header class="lp-nav" id="lp-nav">
-  <div class="lp-wrap lp-nav-in">
-    <a class="logo" href="/" id="logo" aria-label="Archfield">Archfield</a>
-    <nav class="lp-links" aria-label="Sections" data-i18n-label>
-      <a href="#produit" data-i18n>Le produit</a>
-      <a href="#entreprises" data-i18n>Entreprises</a>
-      <a href="#tarifs" data-i18n>Tarifs</a>
-      <a href="#faq" data-i18n>Questions</a>
-      <a href="/telecharger" data-i18n>Application</a>
-    </nav>
-    <div class="lp-nav-r">
-      <div data-prefs class="lp-prefs"></div>
-      <a class="lp-signin" href="/connexion" data-i18n>Se connecter</a>
-      <a class="lp-btn lp-btn-dark lp-btn-sm" href="/inscription" data-i18n>Créer un compte</a>
-    </div>
+/* Barre du haut */
+.nav { position: absolute; inset: 0 0 auto 0; z-index: 2; padding-top: env(safe-area-inset-top); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--chaux); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+.brand svg { width: 34px; height: 34px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; transition: transform .15s ease, background .15s ease; }
+.btn:active { transform: scale(.97); }
+.btn-ambre { background: var(--ambre); color: var(--noir); }
+.btn-ambre:hover { background: #F6C463; }
+.btn-ghost { color: var(--chaux); border: 1.5px solid rgba(244, 241, 234, .45); }
+.btn-ghost:hover { background: rgba(244, 241, 234, .1); }
+.btn-sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.btn-noir { background: var(--noir); color: var(--chaux); }
+
+/* Ouverture */
+.hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: var(--chaux); background: var(--noir) url("/v1/img/villa-portrait.webp") center / cover no-repeat; }
+@media (min-width: 761px) { .hero { background-image: url("/v1/img/villa.webp"); align-items: center; } }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 11, 12, .55) 0%, rgba(11, 11, 12, .2) 35%, rgba(11, 11, 12, .85) 75%, var(--noir) 100%); }
+@media (min-width: 761px) { .hero::before { background: linear-gradient(90deg, rgba(11, 11, 12, .92) 0%, rgba(11, 11, 12, .7) 45%, rgba(11, 11, 12, .15) 100%); } }
+.hero .wrap { position: relative; padding-top: 120px; padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+.kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ambre); }
+.kicker::before { content: ""; width: 22px; height: 2px; background: var(--ambre); border-radius: 2px; }
+h1 { margin: 0; max-width: 12ch; font-size: clamp(40px, 9vw, 76px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
+.lead { max-width: 34rem; margin: 20px 0 30px; font-size: clamp(17px, 2.2vw, 20px); color: rgba(244, 241, 234, .82); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Sections */
+section.bloc { padding: 80px 0; }
+.titre { margin: 0 0 12px; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 700; max-width: 18ch; }
+.sous { margin: 0 0 40px; color: var(--gris); max-width: 36rem; }
+.grille { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .grille { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .grille.q4 { grid-template-columns: repeat(4, 1fr); } }
+.carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--r); padding: 24px; }
+.carte h3 { margin: 16px 0 6px; font-size: 19px; letter-spacing: -0.01em; }
+.carte p { margin: 0; color: var(--gris); font-size: 16px; }
+.pastille { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--noir); color: var(--ambre); }
+.pastille svg { width: 22px; height: 22px; }
+
+/* Étapes */
+.sombre { background: var(--noir); color: var(--chaux); }
+.sombre .sous { color: rgba(244, 241, 234, .7); }
+.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: e; }
+@media (min-width: 860px) { .etapes { grid-template-columns: repeat(3, 1fr); } }
+.etapes li { counter-increment: e; border: 1px solid rgba(244, 241, 234, .14); border-radius: var(--r); padding: 26px; }
+.etapes li::before { content: counter(e); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ambre); color: var(--noir); font-weight: 700; margin-bottom: 16px; }
+.etapes h3 { margin: 0 0 6px; font-size: 19px; }
+.etapes p { margin: 0; color: rgba(244, 241, 234, .72); font-size: 16px; }
+
+/* Installer */
+.install .carte { display: flex; flex-direction: column; gap: 14px; }
+.install .carte h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 21px; }
+.install ol { margin: 0; padding-left: 20px; color: var(--gris); font-size: 16px; }
+.install li + li { margin-top: 4px; }
+.badge { align-self: flex-start; display: inline-block; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FBEBCB; color: #7A4E06; }
+.install .btn { align-self: flex-start; }
+
+/* Bas de page */
+footer { padding: 36px 0 calc(36px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ligne); color: var(--gris); font-size: 15px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--encre); }
+.marque-bas { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--encre); }
+.marque-bas svg { width: 24px; height: 24px; }
+
+:focus-visible { outline: 3px solid var(--ambre); outline-offset: 3px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Archfield, accueil">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M26 86V56A48 48 0 0 1 50 14.4 48 48 0 0 1 74 56V86" fill="none" stroke="#F4F1EA" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="56" width="28" height="10" rx="2" fill="#F2B544"/></svg>
+      Archfield
+    </a>
+    <a class="btn btn-ambre btn-sm" href="/v1/">Se connecter</a>
   </div>
 </header>
 
 <main>
-  <!-- La maison se construit au défilement (apps/web/js/build.js) : plan d'architecte, fondations, murs, dalle, toiture,
-       maison finie, puis le salon, des murs bruts aux finitions. Une fiche de l'application à chaque étape clé. -->
-  <section class="lp-build" id="produit" data-dark-section style="--frames: 10">
-    <div class="b-pin">
-      <div class="b-scene" data-scene="ext"></div>
-      <div class="b-scene" data-scene="int"></div>
-      <div class="b-scrim"></div>
-      <div class="b-panels lp-wrap">
-      <article class="b-panel b-hero" data-k="0">
-        <p class="lp-kicker" data-i18n>Suivi de chantier à distance</p>
-        <h1 class="lp-h1" data-i18n>Construire au pays, sans y être.</h1>
-        <p class="lp-lead" data-i18n>Photos vérifiées, étapes à valider et chaque franc versé : Archfield montre ce qui est vraiment construit à ceux qui font bâtir loin de leur chantier.</p>
-        <div class="lp-ctas">
-          <a class="lp-btn lp-btn-light" href="/inscription" data-i18n>Créer mon espace</a>
-          <a class="lp-arrow-link lp-on-dark" href="/c/demo-saly-awa" id="demo-link" hidden><span data-i18n>Voir un chantier en exemple</span></a>
-          <a class="lp-arrow-link lp-on-dark" href="/telecharger"><span data-i18n>Télécharger l'application</span></a>
-        </div>
-        <p class="lp-fine" data-i18n>Gratuit pour les proches qui publient, et pour l'entreprise quand c'est le client qui paie. Offre Plus à 9,99 € (environ 6 000 FCFA) par mois, deux mois offerts.</p>
-      </article>
-      <article class="b-panel" data-k="1">
-        <h2 class="lp-h2" data-i18n>Des photos qui prouvent.</h2>
-        <p class="lp-p" data-i18n>Chaque photo garde sa date de prise de vue et le lieu où elle a été prise. Une photo ancienne, ou prise loin du chantier, est signalée dans le journal avant que vous ne la preniez pour argent comptant.</p>
-      </article>
-      <article class="b-panel" data-k="2">
-        <h2 class="lp-h2" data-i18n>Payer au rythme des travaux.</h2>
-        <p class="lp-p" data-i18n>Devis, versements, dépenses avec reçus. Archfield compare en permanence ce que vous avez versé à ce qui est construit, et vous prévient quand l'écart se creuse. Une dépense ne s'efface jamais en silence.</p>
-      </article>
-      <article class="b-panel" data-k="3">
-        <h2 class="lp-h2" data-i18n>Vous validez, puis vous payez.</h2>
-        <p class="lp-p" data-i18n>Une étape terminée attend votre validation, photos à l'appui. Le versement prévu pour cette étape ne part qu'ensuite. Un doute ? Demandez une visite de contrôle sur place.</p>
-      </article>
-      <article class="b-panel" data-k="4">
-        <h2 class="lp-h2" data-i18n>Quelqu'un sur place, même sans vous.</h2>
-        <p class="lp-p" data-i18n>Confiez le chantier à une entreprise ou à un proche : ils publient depuis leur téléphone, même sans réseau sur le terrain, et chaque lundi vous recevez le résumé de la semaine.</p>
-      </article>
-      <article class="b-panel" data-k="5">
-        <h2 class="lp-h2" data-i18n>Votre maison, comme si vous y étiez.</h2>
-        <p class="lp-p" data-i18n>Du premier sac de ciment à la remise des clés, chaque étape est datée, localisée et validée par vous.</p>
-      </article>
-      <article class="b-panel" data-k="8">
-        <h2 class="lp-h2" data-i18n>Jusqu'aux finitions.</h2>
-        <p class="lp-p" data-i18n>Carrelage, enduits, menuiseries : les dépenses arrivent avec leur reçu, et vous les approuvez avant de payer.</p>
-      </article>
-      <article class="b-panel" data-k="9">
-        <h2 class="lp-h2" data-i18n>Le jour de la remise des clés, vous savez ce que vous avez payé.</h2>
-        <div class="lp-ctas"><a class="lp-btn lp-btn-light" href="/inscription" data-i18n>Créer mon espace</a></div>
-      </article>
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">Suivi de chantier à distance</p>
+      <h1>Construire au pays, sans y être.</h1>
+      <p class="lead">Chaque jour, le rapport de votre chantier arrive sur votre téléphone&nbsp;: photos, avancement des étapes, devis à approuver. Vous suivez tout depuis Paris, Montréal ou Bruxelles.</p>
+      <div class="ctas">
+        <a class="btn btn-ambre" href="/v1/inscription">Créer mon chantier</a>
+        <a class="btn btn-ghost" href="#installer">Installer l'application</a>
       </div>
-      <div class="b-cards">
-            <div class="ui-card" data-card-id="photo" data-k="1">
-              <p class="ui-head"><span class="ui-badge ok" data-i18n>Vérifiée</span><span class="ui-meta" data-i18n>Lundi, 9:15</span></p>
-              <p class="ui-text" data-i18n>Semelles coulées côté rue, ferraillage contrôlé.</p>
-              <p class="ui-small" data-i18n>3 photos prises sur place ce matin, à 18 m de la position du chantier.</p>
-            </div>
-            <div class="ui-card" data-card-id="money" data-k="2">
-              <p class="ui-k" data-i18n>Argent du chantier</p>
-              <div class="ui-bars"><span data-i18n>Versé</span><i><b class="paid" style="width:65%"></b></i><em>65 %</em><span data-i18n>Réalisé</span><i><b class="done" style="width:47%"></b></i><em>47 %</em></div>
-              <p class="ui-alert" data-i18n>Vous avez versé plus que ce qui est construit. Avant le prochain versement, demandez où en est le chantier.</p>
-            </div>
-            <div class="ui-card" data-card-id="validate" data-k="3">
-              <p class="ui-head"><span class="ui-badge wait" data-i18n>À valider</span><span class="ui-meta" data-i18n>Dalle et chaînage</span></p>
-              <p class="ui-text" data-i18n>Sarr Construction indique que l'étape est terminée.</p>
-              <p class="ui-small" data-i18n>Versement prévu à la validation : 3 255 000 FCFA</p>
-              <p class="ui-actions"><span class="ui-btn" data-i18n>Voir les photos</span><span class="ui-btn dark" data-i18n>Valider l'étape</span></p>
-            </div>
-            <div class="ui-card" data-card-id="report" data-k="4">
-              <p class="ui-head"><span class="ui-badge" data-i18n>Rapport du lundi</span><span class="ui-meta" data-i18n>Semaine du 3 au 9</span></p>
-              <p class="ui-text" data-i18n>4 mises à jour, 11 photos vérifiées, 2 dépenses avec reçu.</p>
-              <p class="ui-small" data-i18n>Étape suivante : enduits et finitions.</p>
-            </div>
-          </div>
-      <div class="b-foot lp-wrap"><div class="b-labels"><p class="b-label"><span class="b-n">01</span> <span data-i18n>Plan</span></p><p class="b-label"><span class="b-n">02</span> <span data-i18n>Fondations</span></p><p class="b-label"><span class="b-n">03</span> <span data-i18n>Élévation des murs</span></p><p class="b-label"><span class="b-n">04</span> <span data-i18n>Dalle et étage</span></p><p class="b-label"><span class="b-n">05</span> <span data-i18n>Toiture</span></p><p class="b-label"><span class="b-n">06</span> <span data-i18n>Finitions</span></p><p class="b-label"><span class="b-n">07</span> <span data-i18n>L'intérieur</span></p><p class="b-label"><span class="b-n">08</span> <span data-i18n>Gros œuvre</span></p><p class="b-label"><span class="b-n">09</span> <span data-i18n>Second œuvre</span></p><p class="b-label"><span class="b-n">10</span> <span data-i18n>Pièce finie</span></p></div><p class="b-hint" data-i18n>Faites défiler</p></div>
-      <div class="b-bar"><i></i></div>
     </div>
   </section>
 
-  <!-- Le constat -->
-  <section class="lp-section lp-intro">
-    <div class="lp-wrap lp-two">
-      <p class="lp-label" data-i18n>Pourquoi Archfield</p>
-      <p class="lp-statement" data-i18n>On envoie l'argent par Wave, on reçoit trois photos floues sur WhatsApp, et on espère que les murs montent. Archfield remplace cet échange par un suivi clair : ce qui est fait, quand, où, et ce que cela a coûté.</p>
+  <section class="bloc" aria-labelledby="t-voir">
+    <div class="wrap">
+      <h2 class="titre" id="t-voir">Tout ce qui se passe sur place, sous vos yeux.</h2>
+      <p class="sous">Votre chef de chantier ou un proche publie depuis le terrain. Vous voyez, vous validez, vous échangez.</p>
+      <div class="grille q4">
+        <article class="carte">
+          <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+          <h3>Le rapport du jour</h3>
+          <p>Des photos prises sur le chantier, datées, et quelques mots sur ce qui a été fait.</p>
+        </article>
+        <article class="carte">
+          <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></div>
+          <h3>Les étapes</h3>
+          <p>Fondations, élévation, toiture… L'avancement de chaque étape, d'un coup d'œil.</p>
+        </article>
+        <article class="carte">
+          <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 14l2 2 4-4"/></svg></div>
+          <h3>Devis et factures</h3>
+          <p>Chaque devis vous est présenté&nbsp;: vous l'approuvez ou le contestez, avec votre commentaire.</p>
+        </article>
+        <article class="carte">
+          <div class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+          <h3>Les échanges</h3>
+          <p>Un fil de discussion par chantier, avec tous ceux qui le suivent. Rien ne se perd.</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- Comment ça marche -->
-  <section class="lp-section lp-ruled" id="comment">
-    <div class="lp-wrap">
-      <div class="lp-head"><h2 class="lp-h2" data-i18n>Comment ça marche</h2></div>
-      <ol class="lp-steps">
-        <li><p class="lp-num">01</p><h3 data-i18n>Créez votre espace</h3><p data-i18n>Ajoutez votre chantier avec le numéro de suivi de votre entreprise, ou créez-le vous-même avec ses étapes et son budget.</p></li>
-        <li><p class="lp-num">02</p><h3 data-i18n>Confiez-le</h3><p data-i18n>À une entreprise du BTP ou à un proche sur place, par un lien d'invitation envoyé sur WhatsApp.</p></li>
-        <li><p class="lp-num">03</p><h3 data-i18n>Suivez et payez au bon moment</h3><p data-i18n>Vous validez chaque étape terminée, puis vous versez la suite. Pas avant.</p></li>
+  <section class="bloc sombre" aria-labelledby="t-comment">
+    <div class="wrap">
+      <h2 class="titre" id="t-comment">Prêt en trois minutes.</h2>
+      <p class="sous">Pas de matériel à acheter, pas de formation&nbsp;: un téléphone suffit, ici comme là-bas.</p>
+      <ol class="etapes">
+        <li><h3>Créez votre chantier</h3><p>Le nom, la ville, les grandes étapes. Vous pouvez les ajuster quand vous voulez.</p></li>
+        <li><h3>Invitez qui est sur place</h3><p>Votre chef de chantier ou un proche reçoit un lien par WhatsApp ou SMS, et vous rejoint.</p></li>
+        <li><h3>Recevez le rapport du jour</h3><p>Une notification à chaque nouveauté, et un récapitulatif en PDF à partager.</p></li>
       </ol>
     </div>
   </section>
 
-  <!-- Pour les entreprises -->
-  <section class="lp-band" id="entreprises" data-dark-section>
-    <div class="lp-wrap lp-band-in">
-      <div>
-        <p class="lp-label lp-label-light" data-i18n>Entreprises du BTP</p>
-        <h2 class="lp-h2" data-i18n>Tous vos chantiers, depuis votre téléphone, comme si vous y étiez.</h2>
-        <p class="lp-p" data-i18n>Chaque jour, votre chef de chantier envoie le rapport en deux minutes : travaux faits (écrits ou en message vocal), ouvriers présents, livraisons, météo, photos. Il déclare les dépenses avec la photo du reçu ; vous les approuvez. Vous voyez d'un coup d'œil les rapports à vérifier et les chantiers à surveiller.</p>
-        <ul class="lp-band-list"><li data-i18n>Équipe et droits par chantier : chef de chantier, chef d'équipe</li><li data-i18n>Fonctionne sans réseau, avec de gros boutons</li><li data-i18n>Rapport PDF chaque semaine pour vos clients</li></ul>
-        <a class="lp-arrow-link lp-on-dark" href="/inscription" data-i18n>Essayer deux mois, sans carte</a>
+  <section class="bloc install" id="installer" aria-labelledby="t-installer">
+    <div class="wrap">
+      <h2 class="titre" id="t-installer">Installer Archfield.</h2>
+      <p class="sous">L'application est en bêta. Elle s'utilise dès maintenant sur Android comme sur iPhone.</p>
+      <div class="grille">
+        <article class="carte">
+          <h3>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+            iPhone
+          </h3>
+          <ol>
+            <li>Ouvrez ce site dans <strong>Safari</strong>.</li>
+            <li>Touchez <strong>Partager</strong> (le carré avec une flèche).</li>
+            <li>Choisissez <strong>Sur l'écran d'accueil</strong>.</li>
+          </ol>
+          <span class="badge">App Store&nbsp;: bientôt</span>
+          <a class="btn btn-noir" href="/v1/">Ouvrir l'application</a>
+        </article>
+        <article class="carte">
+          <h3>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 18h14"/></svg>
+            Android
+          </h3>
+          <ol>
+            <li>Ouvrez ce site dans <strong>Chrome</strong>.</li>
+            <li>Touchez le menu <strong>⋮</strong> en haut à droite.</li>
+            <li>Choisissez <strong>Ajouter à l'écran d'accueil</strong>.</li>
+          </ol>
+          <span class="badge">Google Play&nbsp;: bêta fermée en cours</span>
+          <a class="btn btn-noir" href="/v1/">Ouvrir l'application</a>
+        </article>
       </div>
-      <div class="lp-band-shot">
-        <img class="shot" data-shot="dashboard" data-dark alt="Tableau de bord de l'entreprise" data-i18n-alt src="/img/dashboard-fr-dark.jpg" width="2040" height="1290" loading="lazy">
-      </div>
-    </div>
-  </section>
-
-  <!-- Tarifs : en euros TTC en Europe, en dollars ailleurs (prix lus dans /api/config, voir services/api/plans.js) -->
-  <section class="lp-section" id="tarifs">
-    <div class="lp-wrap">
-      <div class="lp-head"><h2 class="lp-h2" data-i18n>Tarifs</h2><p class="lp-p" data-i18n>L'entreprise paie pour piloter ses chantiers. Le client paie pour protéger son argent. Deux mois offerts, sans carte bancaire.</p>
-        <div class="lp-region" role="group" aria-label="Région de facturation" data-i18n-label><button type="button" data-region="eu" aria-pressed="true" data-i18n>Europe (€, TVA comprise)</button><button type="button" data-region="world" aria-pressed="false" data-i18n>Afrique et ailleurs ($)</button></div></div>
-      <h3 class="lp-plans-t" data-i18n>Pour celui qui fait construire</h3>
-      <div class="lp-plans lp-plans-2">
-        <div class="lp-plan">
-          <p class="lp-plan-k" data-i18n>Client</p>
-          <p class="lp-plan-price" data-zero>0 €</p>
-          <p class="lp-plan-note" data-i18n>Pour suivre un chantier confié à une entreprise.</p>
-          <ul><li data-i18n>Tous vos chantiers au même endroit</li><li data-i18n>Photos vérifiées, étapes, devis et rapports</li><li data-i18n>Ajout par numéro de suivi</li></ul>
-          <a class="lp-btn lp-btn-line" href="/inscription" data-i18n>Créer mon espace</a>
-        </div>
-        <div class="lp-plan lp-plan-main">
-          <p class="lp-plan-k" data-i18n>Client Plus</p>
-          <p class="lp-plan-price"><span data-price="plus">9,99 €</span> <small data-i18n>par mois</small></p>
-          <p class="lp-plan-note" data-price-note="plus"></p>
-          <ul><li data-i18n>Suivi de l'argent : versements, dépenses, alertes</li><li data-i18n>Jusqu'à 5 proches ou personnes d'équipe qui publient pour vous</li><li data-i18n>Visites de contrôle sur demande</li></ul>
-          <a class="lp-btn lp-btn-dark" href="/inscription" data-i18n>Essayer deux mois</a>
-        </div>
-      </div>
-      <h3 class="lp-plans-t" data-i18n>Pour les entreprises du BTP</h3>
-      <div class="lp-plans">
-        <div class="lp-plan">
-          <p class="lp-plan-k" data-i18n>Démarrage</p>
-          <p class="lp-plan-price"><span data-price="demarrage">15 €</span> <small data-i18n>par mois</small></p>
-          <p class="lp-plan-note" data-price-note="demarrage"></p>
-          <ul><li data-i18n>3 chantiers à vous en cours</li><li data-i18n>3 personnes dans l'équipe</li><li data-i18n>Rapport du jour, vocaux, dépenses à approuver</li></ul>
-          <a class="lp-btn lp-btn-line" href="/inscription" data-i18n>Essayer deux mois</a>
-        </div>
-        <div class="lp-plan lp-plan-main">
-          <p class="lp-plan-k" data-i18n>PME</p>
-          <p class="lp-plan-price"><span data-price="pme">39 €</span> <small data-i18n>par mois</small></p>
-          <p class="lp-plan-note" data-price-note="pme"></p>
-          <ul><li data-i18n>10 chantiers à vous en cours</li><li data-i18n>15 personnes dans l'équipe</li><li data-i18n>Tableau du dirigeant et rapport PDF chaque semaine</li></ul>
-          <a class="lp-btn lp-btn-dark" href="/inscription" data-i18n>Essayer deux mois</a>
-        </div>
-        <div class="lp-plan">
-          <p class="lp-plan-k" data-i18n>Pro</p>
-          <p class="lp-plan-price"><span data-price="pro">79 €</span> <small data-i18n>par mois</small></p>
-          <p class="lp-plan-note" data-price-note="pro"></p>
-          <ul><li data-i18n>Chantiers et équipe illimités</li><li data-i18n>Pour les entreprises et bureaux d'études multi-chantiers</li><li data-i18n>Aide par WhatsApp</li></ul>
-          <a class="lp-btn lp-btn-line" href="/inscription" data-i18n>Essayer deux mois</a>
-        </div>
-      </div>
-      <p class="lp-p lp-small lp-plans-foot" data-i18n>Un chantier que votre client vous confie reste gratuit pour vous : c'est lui qui paie. Paiement par carte bancaire, sans engagement. Wave, Orange Money ou virement sur demande.</p>
-    </div>
-  </section>
-
-  <!-- Photos de vrais chantiers, ajoutées depuis l'espace d'administration (masquée tant qu'il n'y en a pas) -->
-  <section class="lp-section lp-ruled" id="terrain" hidden>
-    <div class="lp-wrap">
-      <div class="lp-head"><h2 class="lp-h2" data-i18n>Sur de vrais chantiers</h2><p class="lp-p" data-i18n>Des photos envoyées avec Archfield, datées et prises sur place.</p></div>
-      <div class="lp-gallery" id="lp-gallery"></div>
-    </div>
-  </section>
-
-  <!-- Questions fréquentes -->
-  <section class="lp-section lp-ruled" id="faq">
-    <div class="lp-wrap lp-two lp-faq-wrap">
-      <div>
-        <h2 class="lp-h2" data-i18n>Questions fréquentes</h2>
-        <p class="lp-p lp-small"><span data-i18n>Une autre question ?</span> <a href="/a-propos" data-i18n>Écrivez-nous</a></p>
-      </div>
-      <div class="lp-faq">
-        <details><summary data-i18n>Comment savoir qu'une photo n'est pas ancienne ou prise ailleurs ?</summary><p data-i18n>Le téléphone note la date de prise de vue et, si la localisation est activée, le lieu. Archfield les compare à la date d'envoi et à la position du chantier : une photo ancienne ou prise loin est signalée « À vérifier » dans votre journal.</p></details>
-        <details><summary data-i18n>Je vis en Afrique mais je n'ai pas le temps d'aller sur le chantier. C'est pour moi ?</summary><p data-i18n>Oui. Archfield est fait pour tous ceux qui ne peuvent pas être sur place : diaspora, salariés, chefs d'entreprise, terrains loin de la ville. Votre entreprise ou un proche publie, vous suivez depuis votre téléphone.</p></details>
-        <details><summary data-i18n>Et s'il n'y a pas de réseau sur le chantier ?</summary><p data-i18n>La publication est gardée sur le téléphone et part toute seule dès que le réseau revient, avec la date et le lieu des photos. Les photos sont aussi allégées avant l'envoi.</p></details>
-        <details><summary data-i18n>Comment suivre mon argent ?</summary><p data-i18n>Notez chaque versement (Wave, Orange Money, virement…). L'entreprise ou votre proche note ses dépenses avec la photo du reçu. Archfield compare le total versé aux travaux réalisés et vous alerte si vous payez trop tôt. Une ligne ne peut pas être effacée en cachette : une annulation reste visible.</p></details>
-        <details><summary data-i18n>Puis-je confier mon chantier à un membre de ma famille ?</summary><p data-i18n>Oui. Créez le chantier dans votre espace et invitez votre proche : il publie l'avancement et note les dépenses depuis son téléphone, sans rien payer. Il vous faut l'offre Plus (jusqu'à 5 proches).</p></details>
-        <details><summary data-i18n>Y a-t-il une application mobile ?</summary><p data-i18n>Oui. Ouvrez Archfield sur votre téléphone, puis « Ajouter à l'écran d'accueil » (sur iPhone, depuis le bouton Partager de Safari). L'application s'installe en quelques secondes, sans passer par un store, et s'ouvre en plein écran.</p></details>
-        <details><summary data-i18n>Qui peut voir les photos et les montants ?</summary><p data-i18n>Seulement les personnes du chantier : celui qui le gère, son propriétaire et ceux qui ont son lien privé. Rien n'est jamais public, et le lien peut être changé à tout moment.</p></details>
-        <details><summary data-i18n>Mon chef de chantier n'est pas à l'aise avec le téléphone. Comment fait-il ?</summary><p data-i18n>Il a son propre écran, très simple : une grande action « Faire le rapport du jour », puis Photos, Dépense, Problème, Message vocal. Il peut tout dire en message vocal (2 minutes au plus chacun), sans rien écrire. Vous choisissez ce qu'il a le droit de faire.</p></details>
-        <details><summary data-i18n>Comment payer l'abonnement ?</summary><p data-i18n>Par carte bancaire (Visa, Mastercard), sans engagement. En Europe, le prix est en euros, TVA comprise. En Afrique et ailleurs, il est en dollars, comme la plupart des abonnements en ligne : votre banque fait la conversion. Vous préférez Wave, Orange Money ou un virement ? Écrivez-nous, nous activons l'offre à la réception.</p></details>
-        <details><summary data-i18n>Faut-il un numéro d'entreprise ?</summary><p data-i18n>En France, le SIRET est demandé à l'inscription. En Afrique de l'Ouest et centrale, le NINEA, le RCCM ou le NIU est facultatif.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- Dernier appel -->
-  <section class="lp-section lp-close">
-    <div class="lp-wrap">
-      <h2 class="lp-h2 lp-h2-big" data-i18n>Votre argent mérite des preuves.</h2>
-      <div class="lp-ctas"><a class="lp-btn lp-btn-dark" href="/inscription" data-i18n>Créer mon espace</a><a class="lp-arrow-link" href="/connexion" data-i18n>J'ai déjà un compte</a></div>
     </div>
   </section>
 </main>
 
-<footer class="lp-footer">
-  <div class="lp-wrap">
-    <div class="lp-foot-grid">
-      <div class="lp-foot-brand"><span class="logo" id="logo-foot">Archfield</span><p data-i18n>Suivi de chantier et d'argent, à distance. Pour la diaspora et l'Afrique de l'Ouest et centrale.</p></div>
-      <div><h3 data-i18n>Produit</h3><a href="#produit" data-i18n>Le produit</a><a href="#tarifs" data-i18n>Tarifs</a><a href="#faq" data-i18n>Questions</a><a href="/telecharger" data-i18n>Télécharger l'application</a><a href="/connexion" data-i18n>Se connecter</a></div>
-      <div><h3 data-i18n>Pour qui</h3><a href="/inscription" data-i18n>Particuliers</a><a href="#entreprises" data-i18n>Entreprises du BTP</a><a href="/a-propos" data-i18n>À propos</a></div>
-      <div><h3 data-i18n>Légal</h3><a href="/mentions-legales" data-i18n>Mentions légales</a><a href="/confidentialite" data-i18n>Confidentialité</a><a href="#" data-cookies data-i18n>Gérer les cookies</a></div>
-    </div>
-    <div class="lp-foot-bottom">
-      <p>© <span id="year">2026</span> Archfield</p>
-      <div data-prefs></div>
-    </div>
+<footer>
+  <div class="wrap">
+    <span class="marque-bas">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M26 86V56A48 48 0 0 1 50 14.4 48 48 0 0 1 74 56V86" fill="none" stroke="#0B0B0C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="56" width="28" height="10" rx="2" fill="#D9921A"/></svg>
+      Archfield
+    </span>
+    <nav aria-label="Informations">
+      <a href="/v1/conditions">Conditions d'utilisation</a>
+      <a href="/v1/confidentialite">Confidentialité</a>
+      <a href="/v1/">Se connecter</a>
+    </nav>
   </div>
 </footer>
 
-<script src="/js/i18n-en.js"></script>
-<script src="/js/ui.js"></script>
-<script src="/js/native.js"></script>
-<script src="/js/home.js"></script>
-<script src="/js/build.js"></script>
 </body>
 </html>

@@ -15,3 +15,11 @@ data-test
 .env.test
 video
 apps/mobile
+apps/app/node_modules
+apps/app/dist
+**/.idea
+**/*.pem
+**/*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+postgres
