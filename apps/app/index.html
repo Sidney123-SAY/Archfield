@@ -18,8 +18,39 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Signature animée à l'ouverture (2 s) : visible dès le premier affichage, avant même le chargement de
+         l'application ; main.jsx la retire. Un toucher la passe ; réduite si le téléphone limite les animations. -->
+    <style>
+      #af-intro { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: #0B0B0C; transition: opacity .32s ease; }
+      #af-intro.af-intro-fin { opacity: 0; pointer-events: none; }
+      #af-intro .af-intro-marque { position: relative; width: 104px; height: 104px; }
+      #af-intro svg { width: 104px; height: 104px; overflow: visible; }
+      #af-intro .arche { stroke-dasharray: 1; stroke-dashoffset: 1; animation: af-trait .72s cubic-bezier(.65, 0, .35, 1) .08s forwards; }
+      #af-intro .brique { opacity: 0; transform: translateY(-34px); animation: af-brique .46s cubic-bezier(.3, 1.45, .55, 1) .62s forwards; }
+      #af-intro .halo { position: absolute; left: 50%; top: 61%; width: 70px; height: 24px; margin: -12px 0 0 -35px; border-radius: 50%; background: radial-gradient(closest-side, rgba(242, 181, 68, .45), transparent); opacity: 0; animation: af-halo .7s ease-out .98s forwards; }
+      #af-intro .nom { position: absolute; left: 50%; top: 100%; margin-top: 18px; transform: translate(-50%, 8px); opacity: 0; color: #F4F1EA; font: 700 26px/1 "Inter Tight", system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; white-space: nowrap; animation: af-nom .5s ease-out 1.02s forwards; }
+      @keyframes af-trait { to { stroke-dashoffset: 0; } }
+      @keyframes af-brique { 0% { opacity: 0; transform: translateY(-34px); } 30% { opacity: 1; } 100% { opacity: 1; transform: translateY(0); } }
+      @keyframes af-halo { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+      @keyframes af-nom { to { opacity: 1; transform: translate(-50%, 0); } }
+      @media (prefers-reduced-motion: reduce) {
+        #af-intro .arche, #af-intro .brique, #af-intro .nom { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
+        #af-intro .nom { transform: translate(-50%, 0); }
+        #af-intro .halo { display: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="af-intro" role="img" aria-label="Archfield">
+      <div class="af-intro-marque">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path class="arche" pathLength="1" d="M26 86V56A48 48 0 0 1 50 14.4 48 48 0 0 1 74 56V86" fill="none" stroke="#F4F1EA" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <rect class="brique" x="36" y="56" width="28" height="10" rx="2" fill="#F2B544" />
+        </svg>
+        <span class="halo"></span>
+        <span class="nom">Archfield</span>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
