@@ -16,5 +16,7 @@ export function useLoad(fn, deps, { every } = {}) {
   useIonViewWillEnter(() => { load(); start(); });
   useIonViewDidLeave(stop);
   useEffect(() => { start(); return stop; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Retour dans l'application mobile après une absence, ou notification reçue : on recharge.
+  useEffect(() => { window.addEventListener("af:resume", load); return () => window.removeEventListener("af:resume", load); }, [load]);
   return { data, setData, error, reload: load };
 }

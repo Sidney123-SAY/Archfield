@@ -6,6 +6,7 @@ const express = require("express");
 const { query, one, all, tx, ready } = require("./db");
 const S = require("./security");
 const codes = require("./codes");
+const notify = require("./notify");
 
 const PROD = process.env.NODE_ENV === "production";
 const BASE_URL = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -135,8 +136,20 @@ r.post("/auth/password/reset", S.limit("reset", 10, 15 * 60e3), wrap(async (req,
 }));
 
 r.post("/auth/logout", wrap(async (req, res) => {
+  // Ce téléphone ne reçoit plus les notifications du compte.
+  if (req.body?.device_token) await notify.unregister(req.body.device_token);
   if (req.sessionHash) await query("DELETE FROM sessions WHERE token_hash = $1", [req.sessionHash]);
   clearCookie(res);
+  res.json({ ok: true });
+}));
+
+/* ---------------------------------------------------------------- téléphones (notifications) */
+r.post("/devices", auth, S.limit("device", 30, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
+  if (!(await notify.register(req.user.id, req.body?.token, req.body?.platform))) fail(400, "Jeton de notification invalide.");
+  res.json({ ok: true });
+}));
+r.post("/devices/remove", wrap(async (req, res) => {
+  await notify.unregister(req.body?.token);
   res.json({ ok: true });
 }));
 
