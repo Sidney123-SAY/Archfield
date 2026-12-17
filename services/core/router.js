@@ -328,6 +328,9 @@ r.post("/invitations/:token/accept", auth, S.limit("invite-accept", 20, 15 * 60e
   res.json({ project_id: inv.project_id, role: inv.role, label: inv.label });
 }));
 
+/* ---------------------------------------------------------------- suivi du chantier (sprint 3) */
+require("./suivi")(r, { auth, wrap, fail, str, membership });
+
 /* ---------------------------------------------------------------- erreurs */
 r.use((req, res) => res.status(404).json({ error: "Adresse inconnue." }));
 // eslint-disable-next-line no-unused-vars
