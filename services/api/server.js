@@ -1136,6 +1136,22 @@ app.get("/c/:token", (req, res) => {
   res.type("html").send(html.replace('href="/manifest.webmanifest"', `href="${href}"`));
 });
 app.get("/hors-connexion", page("offline.html"));
+
+// Nouvelle application (apps/app, Ionic React) servie sous /v1/ une fois construite (npm run app:build).
+// Les fichiers construits ont un nom qui change à chaque version : on peut les garder longtemps en cache.
+const APP_V1 = path.join(__dirname, "..", "..", "apps", "app", "dist");
+app.use("/v1/assets", express.static(path.join(APP_V1, "assets"), { maxAge: PROD ? "365d" : 0, immutable: PROD, fallthrough: false }));
+app.get(["/v1", "/v1/*"], (req, res) => {
+  const index = path.join(APP_V1, "index.html");
+  if (!fs.existsSync(index)) return res.status(503).type("text").send("Application non construite : lancez npm run app:build.");
+  res.setHeader("Cache-Control", "no-cache");
+  res.sendFile(index);
+});
+// Lien d'invitation envoyé par WhatsApp ou SMS (/i/<jeton>) : ouvre l'écran d'invitation de l'application.
+app.get("/i/:token", (req, res) => {
+  if (!/^[\w-]{20,100}$/.test(req.params.token)) return res.redirect(302, "/v1/invitation");
+  res.redirect(302, `/v1/invitation/${req.params.token}`);
+});
 // Surveillance (UptimeRobot…) : répond « ok » si le serveur et la base répondent.
 app.get("/healthz", (req, res) => { get("SELECT 1"); res.type("text").send("ok"); });
 // Service worker : sa version suit le contenu du site, pour que l'application installée se mette à jour seule.

@@ -7,6 +7,9 @@
   "scripts": {
     "start": "node --no-warnings --env-file-if-exists=.env services/api/server.js",
     "dev": "node --no-warnings --env-file-if-exists=.env --watch services/api/server.js",
+    "app:installer": "npm --prefix apps/app install",
+    "app:dev": "npm --prefix apps/app run dev",
+    "app:build": "npm --prefix apps/app run build",
     "seed": "node --no-warnings --env-file-if-exists=.env services/api/seed.js",
     "activate": "node --no-warnings --env-file-if-exists=.env services/api/activate.js",
     "test-envoi": "node --no-warnings --env-file-if-exists=.env services/api/test-envoi.js",
@@ -30,7 +33,8 @@
     "mobile:android": "npm --prefix apps/mobile run android",
     "mobile:local": "npm --prefix apps/mobile run local --",
     "mobile:publication": "npm --prefix apps/mobile run publication --",
-    "mobile:lancer": "npm --prefix apps/mobile run lancer"
+    "mobile:lancer": "npm --prefix apps/mobile run lancer",
+    "app:parcours": "node --no-warnings tools/parcours-app.js"
   },
   "engines": {
     "node": ">=22.13"
