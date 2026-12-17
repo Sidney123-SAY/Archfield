@@ -82,5 +82,6 @@
       catch (err) { toast(err.message); b.disabled = false; }
     }
   });
+  window.addEventListener("archfield:resume", () => load()); // retour dans l'application Android
   load();
 })();

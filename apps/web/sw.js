@@ -4,7 +4,7 @@
 // depuis la copie. La version change à chaque modification du site (le serveur la calcule) et vide l'ancienne copie.
 const VERSION = "__VERSION__";
 const CACHE = "archfield-" + VERSION;
-const SHELL = ["/app", "/hors-connexion", "/css/app.css", "/js/theme.js", "/js/i18n-en.js", "/js/ui.js", "/js/space.js", "/js/app.js", "/favicon.svg", "/icons/icon-192.png"];
+const SHELL = ["/app", "/hors-connexion", "/css/app.css", "/js/theme.js", "/js/i18n-en.js", "/js/ui.js", "/js/native.js", "/js/space.js", "/js/app.js", "/favicon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));

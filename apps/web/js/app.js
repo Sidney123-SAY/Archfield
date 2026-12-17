@@ -574,6 +574,7 @@
     } catch (e) { errorBox(h, e); }
   }
   const otherSpace = () => !me || me.account_type === "client" || me.account_type === "membre";
+  window.addEventListener("archfield:resume", () => { if (!otherSpace() && $("#composer").hidden) route(); }); // retour dans l'application Android
   window.addEventListener("hashchange", () => { if (otherSpace()) return; if (!$("#composer").hidden && !$("#cmp-done-title")) closeComposer(); if (!/^#chantier-/.test(location.hash)) siteTab = "journal"; route().then(() => window.scrollTo(0, 0)); });
 
   let pendingNewLink = false;

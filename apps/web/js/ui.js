@@ -574,7 +574,7 @@
     return {
       async start() {
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-        catch (e) { onError?.(t("Micro refusé. Autorisez le micro pour ce site dans les réglages du navigateur.")); return false; }
+        catch (e) { onError?.(window.Capacitor?.isNativePlatform?.() ? t("Micro refusé. Autorisez-le dans Réglages › Applications › Archfield › Autorisations.") : t("Micro refusé. Autorisez le micro pour ce site dans les réglages du navigateur.")); return false; }
         chunks = []; rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined);
         rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
         rec.onstop = () => { const duration = Math.min(VOICE_MAX, (Date.now() - t0) / 1000); stopAll(); const blob = new Blob(chunks, { type: rec.mimeType || type || "audio/webm" }); if (blob.size) onDone?.({ blob, name: "vocal" + ext, duration }); };
