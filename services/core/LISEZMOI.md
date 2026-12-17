@@ -21,5 +21,19 @@ Nouvelle base du serveur, sur PostgreSQL. Elle remplace peu à peu l'ancienne AP
 | `GET /projects/:id/members`, `PATCH/DELETE …/members/:userId` | Personnes qui suivent ; retrait immédiat |
 | `POST/GET /projects/:id/invitations`, `DELETE …/invitations/:id` | Inviter un chef de chantier ou un proche (lien + partage WhatsApp/SMS) |
 | `GET /invitations/:token`, `POST /invitations/:token/accept` | Page d'invitation, accepter |
+| `POST /devices`, `POST /devices/remove` | Téléphone qui reçoit les notifications (jeton Firebase) ; `POST /auth/logout` avec `device_token` l'oublie aussi |
 
-Tests : `test/core.test.js` (`npm test`).
+### Notifications (sprint 4, `notify.js`)
+
+Envoyées par Firebase (`FCM_SERVICE_ACCOUNT_FILE` ou `FCM_SERVICE_ACCOUNT_JSON`, sur le serveur seulement). Sans clé,
+rien ne part. Jamais à l'auteur de l'action, jamais à une personne retirée, jamais de montant ni de texte de message
+(l'écran verrouillé est visible de tous).
+
+| Événement | Qui est prévenu | Écran ouvert |
+|---|---|---|
+| Nouveau rapport | le client | Journal |
+| Nouveau devis ou facture | le client | le document |
+| Approuvé ou contesté | l'auteur du document | le document |
+| Message ou demande de vidéo | toutes les autres personnes | Échanges |
+
+Tests : `test/core.test.js`, `test/suivi.test.js`, `test/notify.test.js` (`npm test`).

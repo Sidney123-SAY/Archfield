@@ -9,6 +9,7 @@ const crypto = require("node:crypto");
 const multer = require("multer");
 const { query, one, all, tx } = require("./db");
 const S = require("./security");
+const notify = require("./notify");
 
 const DIR = process.env.CORE_FILES_DIR || path.join(process.env.DATA_DIR || path.join(__dirname, "..", "..", "data"), "core-files");
 fs.mkdirSync(DIR, { recursive: true });
@@ -189,6 +190,8 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
       return rep.id;
     });
     const [rep] = await reportsWith("r.id = $1", [id], 1);
+    const p = await project(req.params.id);
+    notify.later(p.id, "owners", req.user.id, { title: p.name, body: `Nouveau rapport de ${req.user.first_name}${files.length ? ` · ${files.length} photo${files.length > 1 ? "s" : ""}` : ""}`, path: `/chantier/${p.id}/journal` });
     res.status(201).json({ report: rep });
   }));
   // L'auteur peut supprimer son rapport le jour même (erreur de chantier, mauvaise photo).
@@ -240,6 +243,7 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
       return (await t.query(`INSERT INTO documents (project_id, kind, title, supplier, amount, currency, note, file_id, replaces_id, author_id)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`, [p.id, kind, title, str(b.supplier, 120), amount, p.currency, str(b.note, 2000), fileId || null, replaces, req.user.id])).rows[0].id;
     });
+    notify.later(p.id, "owners", req.user.id, { title: p.name, body: `${kind === "devis" ? "Un devis attend" : "Une facture attend"} votre réponse : ${title}`, path: `/chantier/${p.id}/document/${id}` });
     res.status(201).json({ document: (await docsWith("d.id = $1", [id]))[0] });
   }));
   // Le propriétaire approuve ou conteste (avec une raison).
@@ -252,6 +256,8 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
     const note = str(req.body?.note, 2000);
     if (decision === "contested" && !note) fail(400, "Dites ce qui ne va pas : la personne sur place pourra corriger.");
     await query("UPDATE documents SET status = $1, decision_note = $2, decided_by = $3, decided_at = now() WHERE id = $4", [decision, note, req.user.id, d.id]);
+    const p = await project(req.params.id);
+    if (d.author_id) notify.later(p.id, [d.author_id], req.user.id, { title: p.name, body: `${d.title} : ${decision === "approved" ? "approuvé" : "contesté, à reprendre"}`, path: `/chantier/${p.id}/document/${d.id}` });
     res.json({ document: (await docsWith("d.id = $1", [d.id]))[0] });
   }));
   // L'auteur retire un document en attente (erreur de saisie).
@@ -279,6 +285,8 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
     const body = str(req.body?.body, 4000) || (kind === "video_request" ? "Pouvez-vous m'envoyer une vidéo du chantier ?" : fail(400, "Message vide."));
     const m = await one("INSERT INTO messages (project_id, author_id, kind, body) VALUES ($1, $2, $3, $4) RETURNING *", [req.params.id, req.user.id, kind, body]);
     await query("UPDATE project_members SET last_read_at = now() WHERE project_id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    const p = await project(req.params.id);
+    notify.later(p.id, "all", req.user.id, { title: p.name, body: kind === "video_request" ? `${req.user.first_name} demande une vidéo du chantier` : `Nouveau message de ${req.user.first_name}`, path: `/chantier/${p.id}/echanges` });
     res.status(201).json({ message: publicMsg({ ...m, first_name: req.user.first_name, last_name: req.user.last_name }) });
   }));
   r.post("/projects/:id/messages/read", auth, wrap(async (req, res) => {

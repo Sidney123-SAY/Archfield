@@ -3,15 +3,15 @@
   "appName": "Archfield",
   "webDir": "www",
   "server": {
-    "url": "http://10.0.2.2:3000",
+    "url": "http://10.0.2.2:3000/v1/",
     "cleartext": true,
     "errorPath": "hors-connexion.html"
   },
   "android": {
-    "backgroundColor": "#14263D"
+    "backgroundColor": "#0B0B0C"
   },
   "ios": {
-    "backgroundColor": "#14263D",
+    "backgroundColor": "#0B0B0C",
     "contentInset": "always"
   },
   "plugins": {

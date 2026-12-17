@@ -23,6 +23,8 @@ if (mode === "local") {
   process.exit(1);
 }
 
+// L'application mobile ouvre directement la nouvelle application (apps/app, servie sous /v1/).
+url += "/v1/";
 config.server = { ...config.server, url, cleartext };
 fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
 console.log(`capacitor.config.json : ${url}${cleartext ? " (test local, sans HTTPS)" : ""}`);

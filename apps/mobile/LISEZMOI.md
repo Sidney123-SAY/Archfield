@@ -1,8 +1,8 @@
 # Archfield sur Google Play et l'App Store
 
-Cette application ouvre le site Archfield dans une vraie application Android et iPhone, avec son icône, son écran de
-démarrage et une page « Pas de connexion ». Le code du site reste dans `apps/web/` : une seule base pour le web, Android
-et iPhone. Outil : [Capacitor 8](https://capacitorjs.com) (Node 22 ; Capacitor 9 demande Node 24).
+Cette application ouvre l'application Archfield (`apps/app`, servie sous `/v1/`) dans une vraie application Android
+et iPhone, avec son icône, son écran de démarrage et une page « Pas de connexion ». Une seule base pour le web, Android
+et iPhone. Le pont natif (retour d'Android, notifications, retour dans l'application) est dans `apps/app/src/native.jsx`. Outil : [Capacitor 8](https://capacitorjs.com) (Node 22 ; Capacitor 9 demande Node 24).
 
 ```
 apps/mobile/
