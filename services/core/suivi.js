@@ -96,7 +96,9 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
     res.setHeader("Content-Type", f.mime);
     res.setHeader("Cache-Control", "private, max-age=86400");
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Content-Disposition", f.mime === "application/pdf" ? "inline; filename=document.pdf" : "inline");
+    const inline = f.mime === "application/pdf" || /^(image|video|audio)\//.test(f.mime);
+    const ext = { "application/pdf": "pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx" }[f.mime];
+    res.setHeader("Content-Disposition", `${inline ? "inline" : "attachment"}${ext ? `; filename=document.${ext}` : ""}`);
     res.sendFile(path.join(DIR, f.storage_key));
   }));
 
@@ -274,30 +276,8 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
     res.json({ ok: true });
   }));
 
-  /* ---------------------------------------------------------------- échanges */
-  const publicMsg = (m) => ({ id: m.id, kind: m.kind, body: m.body, created_at: m.created_at, author: m.author_id ? { id: m.author_id, name: `${m.first_name} ${m.last_name}` } : null });
-  r.get("/projects/:id/messages", auth, wrap(async (req, res) => {
-    await access(req);
-    const after = req.query.after && !isNaN(Date.parse(req.query.after)) ? new Date(req.query.after) : new Date(0);
-    const rows = await all(`SELECT * FROM (SELECT m.*, u.first_name, u.last_name FROM messages m LEFT JOIN users u ON u.id = m.author_id
-      WHERE m.project_id = $1 AND m.created_at > $2 ORDER BY m.created_at DESC LIMIT 200) x ORDER BY created_at`, [req.params.id, after]);
-    res.json({ messages: rows.map(publicMsg) });
-  }));
-  r.post("/projects/:id/messages", auth, S.limit("message", 300, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
-    await access(req);
-    const kind = req.body?.kind === "video_request" ? "video_request" : "text";
-    const body = str(req.body?.body, 4000) || (kind === "video_request" ? "Pouvez-vous m'envoyer une vidéo du chantier ?" : fail(400, "Message vide."));
-    const m = await one("INSERT INTO messages (project_id, author_id, kind, body) VALUES ($1, $2, $3, $4) RETURNING *", [req.params.id, req.user.id, kind, body]);
-    await query("UPDATE project_members SET last_read_at = now() WHERE project_id = $1 AND user_id = $2", [req.params.id, req.user.id]);
-    const p = await project(req.params.id);
-    notify.later(p.id, "all", req.user.id, { title: p.name, body: kind === "video_request" ? `${req.user.first_name} demande une vidéo du chantier` : `Nouveau message de ${req.user.first_name}`, path: `/chantier/${p.id}/echanges` });
-    res.status(201).json({ message: publicMsg({ ...m, first_name: req.user.first_name, last_name: req.user.last_name }) });
-  }));
-  r.post("/projects/:id/messages/read", auth, wrap(async (req, res) => {
-    await access(req);
-    await query("UPDATE project_members SET last_read_at = now() WHERE project_id = $1 AND user_id = $2", [req.params.id, req.user.id]);
-    res.json({ ok: true });
-  }));
+  /* ---------------------------------------------------------------- échanges (discussions.js) */
+  const chat = require("./discussions")(r, { auth, wrap, fail, str, access, project, signed, DIR });
 
   /* ---------------------------------------------------------------- résumé (accueil du chantier) */
   r.get("/projects/:id/summary", auth, wrap(async (req, res) => {
@@ -313,7 +293,7 @@ module.exports = function suivi(r, { auth, wrap, fail, str, membership }) {
         COALESCE(SUM(amount) FILTER (WHERE kind = 'facture' AND status = 'approved'), 0) AS invoiced,
         COUNT(*) FILTER (WHERE status = 'pending')::int AS pending
       FROM documents WHERE project_id = $1`, [id]);
-    const unread = (await one("SELECT COUNT(*)::int AS n FROM messages WHERE project_id = $1 AND created_at > $2 AND author_id IS DISTINCT FROM $3", [id, m.last_read_at, req.user.id])).n;
+    const unread = await chat.unreadTotal(id, m);
     const current = steps.find((s) => s.status === "doing") || steps.find((s) => s.status === "todo") || null;
     const approved = Number(money.approved), budget = p.budget === null ? null : Number(p.budget);
     res.json({

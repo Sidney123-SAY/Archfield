@@ -28,11 +28,15 @@ const paths = {
   trash: <><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>,
   file: <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></>,
   close: <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>,
+  mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0" /><path d="M12 17.5V21" /></>,
+  image: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="m20.5 16-5-5-8 8.5" /></>,
+  play: <path d="M8 5v14l11-7z" />,
+  pause: <><path d="M8 5v14" /><path d="M16 5v14" /></>,
   people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6" /><circle cx="17" cy="9" r="2.5" /><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5" /></>
 };
 
 export function Icon({ name, className, size }) {
-  const filled = name === "whatsapp";
+  const filled = name === "whatsapp" || name === "play";
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"
       fill={filled ? "currentColor" : "none"} stroke={filled ? "none" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

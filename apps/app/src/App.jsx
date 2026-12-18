@@ -21,6 +21,7 @@ import Compte from "./pages/Compte";
 import Journal from "./pages/Journal";
 import NouveauRapport from "./pages/NouveauRapport";
 import Echanges from "./pages/Echanges";
+import Discussion from "./pages/Discussion";
 import Couts from "./pages/Couts";
 import Document from "./pages/Document";
 import NouveauDocument from "./pages/NouveauDocument";
@@ -69,6 +70,7 @@ function Routes() {
       <Route path="/chantier/:id/journal" element={<Private><Journal /></Private>} />
       <Route path="/chantier/:id/nouveau-rapport" element={<Private><NouveauRapport /></Private>} />
       <Route path="/chantier/:id/echanges" element={<Private><Echanges /></Private>} />
+      <Route path="/chantier/:id/echanges/:peer" element={<Private><Discussion /></Private>} />
       <Route path="/chantier/:id/couts" element={<Private><Couts /></Private>} />
       <Route path="/chantier/:id/document/:docId" element={<Private><Document /></Private>} />
       <Route path="/chantier/:id/nouveau-document" element={<Private><NouveauDocument /></Private>} />

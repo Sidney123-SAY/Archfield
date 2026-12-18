@@ -126,11 +126,11 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await visible(a).locator(".af-li", { hasText: "En attente" }).click();
   await click(a, "Approuver le devis"); await a.waitForSelector(".af-tag >> text=Approuvé");
   await a.goto(B + `/v1/chantier/${id}/couts`); await a.waitForSelector("text=Reste sur le budget"); await shot(a, "10h-couts");
-  await a.goto(B + `/v1/chantier/${id}/echanges`); await a.waitForSelector("text=Aucun message");
+  await a.goto(B + `/v1/chantier/${id}/echanges`); await visible(a).locator(".af-conv", { hasText: "Koffi" }).click(); await a.waitForSelector("text=Aucun message");
   await visible(a).getByRole("button", { name: "Demander une vidéo du chantier" }).click();
   await a.locator(".af-composer textarea").fill("Merci pour les photos !"); await a.locator(".af-composer").getByRole("button", { name: "Envoyer" }).click();
   await a.waitForSelector(".af-bubble >> text=Merci pour les photos");
-  await k.goto(B + `/v1/chantier/${id}/echanges`); await k.waitForSelector(".af-bubble >> text=Demande de vidéo");
+  await k.goto(B + `/v1/chantier/${id}/echanges`); await visible(k).locator(".af-conv").filter({ hasNotText: "Tout le chantier" }).first().click(); await k.waitForSelector(".af-bubble >> text=Demande de vidéo");
   await k.locator(".af-composer textarea").fill("Je vous envoie la vidéo ce soir."); await k.locator(".af-composer").getByRole("button", { name: "Envoyer" }).click();
   await a.waitForSelector(".af-bubble >> text=vidéo ce soir", { timeout: 15000 }); await shot(a, "10i-echanges");
   await a.goto(B + `/v1/chantier/${id}`); await a.waitForSelector(".af-big"); await shot(a, "10j-accueil-client-photo");

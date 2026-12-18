@@ -1,11 +1,13 @@
+import { useEffect } from "react";
 import { useIonRouter } from "@ionic/react";
 import { useParams } from "react-router-dom";
 import { api } from "../api";
 import { useLoad } from "../hooks";
 import { KIND, LABEL, ago, dayFr, initials, money, timeFr } from "../format";
 import Poster from "../components/Poster";
-import ChantierTabs from "../components/ChantierTabs";
+import ChantierTabs, { suiviClosed } from "../components/ChantierTabs";
 import ReportCard from "../components/ReportCard";
+import MeButton from "../components/MeButton";
 import { Back, Btn, Icon, Screen, Spinner, useToast } from "../ui";
 import { openPdf, rememberChantier } from "../native";
 
@@ -15,6 +17,7 @@ export default function Chantier() {
   const { id } = useParams();
   const router = useIonRouter();
   const toast = useToast();
+  useEffect(() => () => suiviClosed(id), [id]);
   const { data, error } = useLoad(async () => {
     const d = await api(`/projects/${id}`);
     if (d.status === "removed") return { ...d, mine: await api(`/projects/${id}/mine`).catch(() => ({ reports: [], documents: [] })) };
@@ -71,6 +74,7 @@ export default function Chantier() {
       <Back fallback="/accueil">
         <span className="af-eyebrow">{owner ? "Mon chantier" : LABEL[p.my_label] || "Suivi"}</span>
         {owner && <button className="af-round" aria-label="Qui suit le chantier" onClick={() => router.push(`/chantier/${id}/acces`)}><Icon name="people" /></button>}
+        <MeButton />
       </Back>
 
       <Poster photo={last?.photos?.[0]?.url} tall>
