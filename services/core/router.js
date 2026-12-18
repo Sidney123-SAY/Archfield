@@ -83,7 +83,7 @@ r.post("/auth/register", S.limit("register", 10, 60 * 60e3), wrap(async (req, re
   const user = await one("INSERT INTO users (first_name, last_name, email, phone, password_hash) VALUES ($1, $2, $3, $4, $5) RETURNING *",
     [first_name, last_name, email, phone, await S.hashPassword(b.password)]);
   const token = await startSession(res, user.id, req.headers["user-agent"]);
-  const v = verifyTarget(user);
+  const v = verifyTarget(user, b.verify_via);
   const sent = await codes.send(v.target, v.purpose).catch(() => ({}));
   res.status(201).json({ user: publicUser(user), token, verify: { via: v.via, to: v.target, ...sent } });
 }));

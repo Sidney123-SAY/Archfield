@@ -48,7 +48,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await visible(a).locator(".af-check").click();
   await shot(a, "02-inscription");
   await click(a, "Créer mon compte");
-  await a.waitForSelector("text=Le code reçu par SMS"); await shot(a, "03-code");
+  await a.waitForSelector("text=Le code reçu par e-mail"); await shot(a, "03-code");
   const code = await visible(a).locator(".af-small b").textContent();
   await visible(a).locator(".af-code input").fill(code);
   await a.waitForSelector("text=Votre chantier"); 
@@ -78,7 +78,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await fill(k, "Mot de passe", "Fondations2026"); await fill(k, "Confirmer", "Fondations2026");
   await visible(k).locator(".af-check").click();
   await click(k, "Créer mon compte");
-  await k.waitForSelector("text=Le code reçu par SMS");
+  await k.waitForSelector("text=Le code reçu par e-mail");
   await click(k, "Plus tard");
   await k.waitForSelector("text=Accepter l'invitation"); 
   await click(k, "Accepter l'invitation");

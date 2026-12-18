@@ -17,6 +17,7 @@ export default function Inscription() {
   const [f, setF] = useState({ first_name: "", last_name: "", email: "", phone: "", password: "", password2: "" });
   const [country, setCountry] = useState("FR");
   const [ok, setOk] = useState(false);
+  const [via, setVia] = useState("email"); // où recevoir le code de confirmation
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -33,7 +34,7 @@ export default function Inscription() {
     try {
       const r = await api("/auth/register", {
         method: "POST",
-        body: { first_name: f.first_name, last_name: f.last_name, email: f.email, phone: fullPhone(dial, f.phone), password: f.password, password_confirm: f.password2 }
+        body: { first_name: f.first_name, last_name: f.last_name, email: f.email, phone: fullPhone(dial, f.phone), password: f.password, password_confirm: f.password2, verify_via: via }
       });
       setUser(r.user);
       const q = new URLSearchParams({ mode: "verify", to: r.verify?.to || r.user.phone || r.user.email, suite: next });
@@ -63,6 +64,14 @@ export default function Inscription() {
         )}
         <PasswordField label="Confirmer le mot de passe" value={f.password2} onChange={set("password2")} autoComplete="new-password" required
           after={f.password2 ? <span className={same ? "af-ok" : "af-error"} style={{ fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", margin: 0, marginRight: 34 }}>{same ? "✓ Identiques" : "Différents"}</span> : null} />
+        <div>
+          <p className="af-small" style={{ margin: "4px 0 6px" }}>Recevoir le code de confirmation par</p>
+          <div className="af-seg" role="radiogroup" aria-label="Recevoir le code de confirmation par">
+            {[["email", "E-mail"], ["sms", "SMS"]].map(([k, t]) => (
+              <button key={k} type="button" role="radio" aria-checked={via === k} className={via === k ? "on" : ""} onClick={() => setVia(k)}>{t}</button>
+            ))}
+          </div>
+        </div>
         <button type="button" className={"af-check" + (ok ? " on" : "")} onClick={() => setOk(!ok)} aria-pressed={ok}>
           <span className="box"><Icon name="check" /></span>
           <span>J'accepte les <a href={import.meta.env.BASE_URL + "conditions"} onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push("/conditions"); }}>conditions d'utilisation</a> et la <a href={import.meta.env.BASE_URL + "confidentialite"} onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push("/confidentialite"); }}>politique de confidentialité</a>.</span>

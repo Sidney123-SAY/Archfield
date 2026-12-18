@@ -134,6 +134,9 @@ test("confirmation : on peut recevoir le code par e-mail au lieu du SMS ; lien d
   const r = await call("POST", "/auth/register", { token: "-", body: { first_name: "Léa", last_name: "T", email: `lea${++n}@ex.fr`, phone: "+22997000011", password: "Chantier2026" } });
   const t = r.body.token;
   assert.equal(r.body.verify.via, "sms");
+  const r2 = await call("POST", "/auth/register", { token: "-", body: { first_name: "Léo", last_name: "T", email: `leo${++n}@ex.fr`, phone: "+22997000012", password: "Chantier2026", verify_via: "email" } });
+  assert.equal(r2.body.verify.via, "email", "choix fait à l'inscription");
+  assert.equal(r2.body.verify.to, r2.body.user.email);
   const e = await call("POST", "/auth/verify/send", { token: t, body: { via: "email" } });
   assert.equal(e.status, 200);
   assert.equal(e.body.via, "email");
