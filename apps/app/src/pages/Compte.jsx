@@ -5,6 +5,8 @@ import { useSession } from "../session";
 import { initials } from "../format";
 import { prettyPhone } from "../phone";
 import { Back, Icon, PasswordField, Screen, useToast } from "../ui";
+import { isNative } from "../native";
+import * as web from "../webpush";
 
 export default function Compte() {
   const router = useIonRouter();
@@ -14,6 +16,8 @@ export default function Compte() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [perm, setPerm] = useState(() => web.permission());
+  const webSupport = isNative ? "native" : web.support();
 
   async function out() { await logout(); router.push("/bienvenue", "root", "replace"); }
   async function verify() {
@@ -23,6 +27,12 @@ export default function Compte() {
       if (r.test_code) q.set("t", r.test_code);
       router.push("/code?" + q);
     } catch (e) { toast(e.message); }
+  }
+  // Dans le geste lui-même : Safari refuse la demande sinon.
+  function enableWeb() {
+    web.enable()
+      .then((ok) => { setPerm(web.permission()); toast(ok ? "Notifications activées sur cet appareil." : "Notifications refusées."); })
+      .catch(() => toast("Impossible d'activer les notifications sur ce navigateur."));
   }
   async function testPush() {
     try { await api("/devices/test", { method: "POST" }); toast("Notification envoyée : elle doit arriver dans quelques secondes."); }
@@ -54,7 +64,15 @@ export default function Compte() {
         </div>
       </div>
       <div className="af-list" style={{ marginTop: 10 }}>
-        <button className="af-li" onClick={testPush}><div><b>Tester les notifications</b><small>Envoie une notification à vos téléphones</small></div><Icon name="chev" className="chev" /></button>
+        {webSupport === "ios-home" ? (
+          <div className="af-li" style={{ cursor: "default" }}><div><b>Notifications sur iPhone</b><small>Touchez Partager puis « Sur l'écran d'accueil », puis ouvrez Archfield depuis son icône pour les activer.</small></div></div>
+        ) : webSupport === "ok" && perm === "denied" ? (
+          <div className="af-li" style={{ cursor: "default" }}><div><b>Notifications bloquées</b><small>Autorisez-les dans les réglages du navigateur ou de l'iPhone (Réglages › Notifications › Archfield).</small></div></div>
+        ) : webSupport === "ok" && perm !== "granted" ? (
+          <button className="af-li" onClick={enableWeb}><div><b>Activer les notifications</b><small>Rapports, devis à valider, messages</small></div><Icon name="chev" className="chev" /></button>
+        ) : webSupport !== "no" && (
+          <button className="af-li" onClick={testPush}><div><b>Tester les notifications</b><small>Envoie une notification à vos appareils</small></div><Icon name="chev" className="chev" /></button>
+        )}
         <button className="af-li" onClick={() => router.push("/confidentialite")}><div><b>Confidentialité</b></div><Icon name="chev" className="chev" /></button>
         <button className="af-li" onClick={() => router.push("/conditions")}><div><b>Conditions d'utilisation</b></div><Icon name="chev" className="chev" /></button>
       </div>

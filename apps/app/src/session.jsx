@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "./api";
 
-const pushToken = () => { try { return localStorage.getItem("af-push-token"); } catch { return null; } };
+const saved = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 const Ctx = createContext(null);
 
@@ -12,7 +12,7 @@ export function SessionProvider({ children }) {
     try { setUser((await api("/me")).user); } catch (e) { if (e.status === 401) setUser(null); else setUser((u) => u ?? null); }
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
-  const logout = useCallback(async () => { await api("/auth/logout", { method: "POST", body: { device_token: pushToken() || undefined } }).catch(() => {}); setUser(null); }, []);
+  const logout = useCallback(async () => { await api("/auth/logout", { method: "POST", body: { device_token: saved("af-push-token") || undefined, web_endpoint: saved("af-web-push") || undefined } }).catch(() => {}); setUser(null); }, []);
   return <Ctx.Provider value={{ user, setUser, refresh, logout }}>{children}</Ctx.Provider>;
 }
 export const useSession = () => useContext(Ctx);

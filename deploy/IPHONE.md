@@ -11,8 +11,22 @@ Dès que le site est en ligne en HTTPS ([HEBERGEMENT.md](HEBERGEMENT.md)) :
 3. L'icône Archfield apparaît : l'application s'ouvre en plein écran, sans barre d'adresse.
 
 Ce qui marche : connexion, chantiers, rapport du jour avec photos (appareil photo de l'iPhone), étapes, devis,
-échanges, récapitulatif PDF. Ce qui manque pour l'instant : les **notifications** (elles passent par l'application
-native, étape 2) et les raccourcis sur l'icône.
+échanges, récapitulatif PDF, et les **notifications** (iOS 16.4 ou plus). Seuls manquent les raccourcis sur l'icône.
+
+### Les notifications sur iPhone (sans compte Apple, sans Firebase)
+
+1. Ouvrez Archfield **depuis l'icône de l'écran d'accueil** (dans un onglet Safari, Apple ne les permet pas : l'écran
+   Compte l'explique).
+2. Connectez-vous : l'application propose « Être prévenu tout de suite ? » › **Activer**, puis **Autoriser**.
+   Ou bien : **Compte › Activer les notifications**.
+3. **Compte › Tester les notifications** : une notification « Archfield » arrive en quelques secondes.
+
+Si elles ont été refusées : Réglages de l'iPhone › Notifications › Archfield › Autoriser les notifications.
+Les mêmes notifications marchent sur un ordinateur (Chrome, Edge, Firefox, Safari) et dans Chrome sur Android.
+
+Côté serveur, rien à configurer : la clé des notifications web est créée au premier démarrage dans
+`data/web-push.json` (gardée dans les sauvegardes). Elle ne doit pas être publiée. Le contenu des notifications est
+chiffré pour l'appareil : Apple, Google ou Mozilla, qui les transportent, ne peuvent pas le lire.
 
 C'est suffisant pour que vous testiez sur votre iPhone, et pour les premiers testeurs iPhone de la bêta.
 

@@ -7,6 +7,7 @@ const { query, one, all, tx, ready } = require("./db");
 const S = require("./security");
 const codes = require("./codes");
 const notify = require("./notify");
+const webpush = require("./webpush");
 
 const PROD = process.env.NODE_ENV === "production";
 const BASE_URL = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -138,6 +139,7 @@ r.post("/auth/password/reset", S.limit("reset", 10, 15 * 60e3), wrap(async (req,
 r.post("/auth/logout", wrap(async (req, res) => {
   // Ce téléphone ne reçoit plus les notifications du compte.
   if (req.body?.device_token) await notify.unregister(req.body.device_token);
+  if (req.body?.web_endpoint) await notify.unregisterWeb(req.body.web_endpoint);
   if (req.sessionHash) await query("DELETE FROM sessions WHERE token_hash = $1", [req.sessionHash]);
   clearCookie(res);
   res.json({ ok: true });
@@ -150,10 +152,20 @@ r.post("/devices", auth, S.limit("device", 30, 60 * 60e3, (req) => req.user.id),
 }));
 r.post("/devices/test", auth, S.limit("device-test", 6, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
   const t = await notify.test(req.user.id);
-  if (!t.devices) fail(409, "Aucun téléphone enregistré pour ce compte. Ouvrez l'application Android, connectez-vous et acceptez les notifications.");
+  if (!t.devices) fail(409, "Aucun appareil n'est abonné aux notifications pour ce compte. Activez-les d'abord (sur iPhone : Archfield doit être ouvert depuis l'écran d'accueil).");
   if (!t.configured) fail(503, "Les notifications ne sont pas encore branchées sur le serveur (clé Firebase manquante).");
-  if (!t.sent) fail(502, "Firebase a refusé l'envoi. Vérifiez que google-services.json et la clé du serveur viennent du même projet Firebase.");
+  if (!t.sent) fail(502, "L'envoi a été refusé. Désactivez puis réactivez les notifications, et réessayez.");
   res.json({ ok: true, sent: t.sent });
+}));
+// Notifications web : clé publique du serveur, abonnement d'un navigateur, désabonnement.
+r.get("/push/web/key", (req, res) => res.json({ key: webpush.publicKey() }));
+r.post("/push/web", auth, S.limit("device", 30, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
+  if (!(await notify.registerWeb(req.user.id, req.body?.subscription))) fail(400, "Abonnement aux notifications invalide.");
+  res.json({ ok: true });
+}));
+r.post("/push/web/remove", wrap(async (req, res) => {
+  await notify.unregisterWeb(req.body?.endpoint);
+  res.json({ ok: true });
 }));
 r.post("/devices/remove", wrap(async (req, res) => {
   await notify.unregister(req.body?.token);

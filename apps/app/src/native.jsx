@@ -10,6 +10,7 @@ import { useIonAlert, useIonRouter } from "@ionic/react";
 import { useSession } from "./session";
 import { api } from "./api";
 import { useToast } from "./ui";
+import * as web from "./webpush";
 
 const C = typeof window !== "undefined" ? window.Capacitor : null;
 export const isNative = !!(C && typeof C.isNativePlatform === "function" && C.isNativePlatform());
@@ -78,7 +79,29 @@ export default function NativeBridge() {
     return () => { document.removeEventListener("ionBackButton", onBack); subs.forEach((s) => Promise.resolve(s).then((h) => h?.remove?.())); };
   }, []);
 
-  // Notifications, une fois la personne connectée.
+  // Notifications web (navigateur, iPhone avec Archfield sur l'écran d'accueil), une fois la personne connectée.
+  useEffect(() => {
+    if (isNative || !user || web.support() !== "ok") return;
+    const stop = web.start((url) => { if (/^\/v1\/[A-Za-z0-9/_-]*$/.test(url)) routerRef.current.push(url.slice(3) || "/", "forward"); });
+    let timer;
+    if (Notification.permission === "default" && Date.now() - Number(store.get(ASKED) || 0) >= 7 * 864e5) {
+      timer = setTimeout(() => {
+        store.set(ASKED, String(Date.now()));
+        alert({
+          header: "Être prévenu tout de suite\u00a0?",
+          message: "Une alerte quand un rapport arrive, qu'un devis attend une réponse ou qu'on vous écrit. Sans montant ni détail sur l'écran verrouillé.",
+          buttons: [
+            { text: "Plus tard", role: "cancel" },
+            // La demande part dans le geste lui-même : Safari la refuse sinon.
+            { text: "Activer", handler: () => { web.enable().then((ok) => toast(ok ? "Notifications activées." : "Notifications refusées. Vous pourrez les activer depuis Compte.")).catch(() => toast("Impossible d'activer les notifications sur ce navigateur.")); } }
+          ]
+        });
+      }, 3000);
+    }
+    return () => { clearTimeout(timer); stop(); };
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Notifications de l'application installée (Firebase), une fois la personne connectée.
   useEffect(() => {
     const Push = plugin("PushNotifications");
     if (!Push || !user) return;

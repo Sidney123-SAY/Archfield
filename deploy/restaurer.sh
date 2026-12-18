@@ -19,6 +19,7 @@ for d in core-files uploads; do
   if [ -d "$TMP/$d" ]; then rm -rf "data/$d"; mv "$TMP/$d" "data/$d"; fi
 done
 [ -f "$TMP/backup.db" ] && mv "$TMP/backup.db" data/archfield.db
+[ -f "$TMP/web-push.json" ] && mv "$TMP/web-push.json" data/web-push.json
 rm -rf "$TMP"
 docker compose start app
 echo "Sauvegarde remise en place : $ARCHIVE"

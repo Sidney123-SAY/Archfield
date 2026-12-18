@@ -1150,6 +1150,9 @@ app.use("/v1/assets", express.static(path.join(APP_V1, "assets"), { maxAge: "365
 app.use("/v1/img", express.static(path.join(APP_V1, "img"), { maxAge: "7d", fallthrough: false }));
 // Icônes de l'application (onglet du navigateur, écran d'accueil de l'iPhone).
 for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png", "manifest.webmanifest"]) app.get(`/v1/${f}`, (req, res) => res.sendFile(path.join(APP_V1, f), { maxAge: PROD ? "7d" : 0 }));
+// Service worker de l'application : reçoit les notifications web (iPhone sur l'écran d'accueil, ordinateurs). Toujours
+// redemandé, pour qu'une nouvelle version remplace l'ancienne sans attendre.
+app.get("/v1/sw.js", (req, res) => { res.setHeader("Cache-Control", "no-cache"); res.sendFile(path.join(APP_V1, "sw.js")); });
 app.get(["/v1", "/v1/*"], (req, res) => {
   const index = path.join(APP_V1, "index.html");
   if (!fs.existsSync(index)) return res.status(503).type("text").send("Application non construite : lancez npm run app:build.");

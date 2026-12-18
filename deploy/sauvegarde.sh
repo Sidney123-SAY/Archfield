@@ -23,7 +23,7 @@ fi
 
 # 3. Archive du jour : base + photos, documents et vocaux.
 FILES=""
-for f in base.pgdump backup.db core-files uploads; do [ -e "data/$f" ] && FILES="$FILES $f"; done
+for f in base.pgdump backup.db core-files uploads web-push.json; do [ -e "data/$f" ] && FILES="$FILES $f"; done
 # shellcheck disable=SC2086
 tar -czf "backups/archfield-$DAY.tar.gz" -C data $FILES
 chmod 600 "backups/archfield-$DAY.tar.gz"
