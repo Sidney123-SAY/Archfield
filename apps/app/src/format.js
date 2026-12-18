@@ -28,3 +28,7 @@ export function ago(d) {
   return dayFr(d);
 }
 export const DOC_STATUS = { pending: "En attente", approved: "Approuvé", contested: "Contesté", withdrawn: "Retiré" };
+export const SPECIALTY = {
+  maison: "Maisons", immeuble: "Immeubles", renovation: "Rénovation", extension: "Extension", "gros-oeuvre": "Gros œuvre",
+  "second-oeuvre": "Second œuvre", plomberie: "Plomberie", electricite: "Électricité", finitions: "Finitions", voirie: "Terrassement, voirie"
+};

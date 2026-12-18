@@ -27,6 +27,9 @@ import Document from "./pages/Document";
 import NouveauDocument from "./pages/NouveauDocument";
 import Etapes from "./pages/Etapes";
 import Legal from "./pages/Legal";
+import Profil from "./pages/Profil";
+import ProfilChef from "./pages/ProfilChef";
+import Tutoriel from "./components/Tutoriel";
 
 // iOS : transitions et glisser-retour d'iPhone ; Android : celles d'Android. Sur ordinateur, le style d'iPhone.
 setupIonicReact({ swipeBackEnabled: true, hardwareBackButton: true });
@@ -78,6 +81,8 @@ function Routes() {
       <Route path="/conditions" element={<Legal page="conditions" />} />
       <Route path="/confidentialite" element={<Legal page="confidentialite" />} />
       <Route path="/compte" element={<Private><Compte /></Private>} />
+      <Route path="/compte/profil-chef" element={<Private><ProfilChef /></Private>} />
+      <Route path="/profil/:userId" element={<Private><Profil /></Private>} />
       <Route path="/" element={<Navigate to="/accueil" replace />} />
       <Route path="*" element={<Navigate to="/accueil" replace />} />
     </IonRouterOutlet>
@@ -92,6 +97,7 @@ export default function App() {
           <NativeBridge />
           <DesktopNav />
           <Routes />
+          <Tutoriel />
         </IonReactRouter>
       </SessionProvider>
     </IonApp>

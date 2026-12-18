@@ -34,6 +34,14 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   const visible = (p) => p.locator(".ion-page:not(.ion-page-hidden)").last();
   const fill = async (p, label, v) => visible(p).locator("label.af-field").filter({ has: p.locator("span", { hasText: new RegExp("^" + label) }) }).first().locator("input").first().fill(v);
   const click = (p, text) => visible(p).getByRole("button", { name: text }).first().click();
+  // Le tutoriel du premier passage : on le regarde, puis on le passe.
+  async function tuto(p, name, first) {
+    await p.waitForSelector(`.af-tuto-main >> text=${first}`); await shot(p, name + "-1");
+    await p.locator(".af-tuto-actions").getByRole("button", { name: "Suivant" }).click();
+    await p.waitForTimeout(400); await shot(p, name + "-2");
+    await p.locator(".af-tuto-skip").click();
+    await p.waitForSelector(".af-tuto-main", { state: "detached" });
+  }
 
   // 1. Le client
   const a = await mk();
@@ -63,6 +71,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   const inv = await (await respP).json();
   await a.waitForSelector("text=Invitation envoyée à Koffi"); await shot(a, "06-envoyee");
   await click(a, "Aller à mon chantier");
+  await tuto(a, "07a-tuto-client", "Bienvenue sur Archfield");
   await a.waitForSelector(".af-poster >> text=Villa Awa"); await shot(a, "07-chantier-client");
 
   // 2. Le chef ouvre le lien
@@ -82,6 +91,7 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await click(k, "Plus tard");
   await k.waitForSelector("text=Accepter l'invitation"); 
   await click(k, "Accepter l'invitation");
+  await tuto(k, "09a-tuto-chef", "Votre client suit le chantier");
   await k.waitForSelector(".af-poster >> text=Villa Awa"); await shot(k, "09-chantier-chef");
   await k.goto(B + "/v1/accueil"); await k.waitForSelector("text=Bonjour Koffi"); await shot(k, "10-accueil-chef");
 
@@ -135,6 +145,19 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await a.waitForSelector(".af-bubble >> text=vidéo ce soir", { timeout: 15000 }); await shot(a, "10i-echanges");
   await a.goto(B + `/v1/chantier/${id}`); await a.waitForSelector(".af-big"); await shot(a, "10j-accueil-client-photo");
 
+  // 2 ter. Le chef complète son profil ; le client le voit en touchant son nom.
+  const chefId = (await k.evaluate(() => fetch("/api/v2/me").then((r) => r.json()))).user.id;
+  await k.goto(B + "/v1/compte"); await k.waitForSelector("text=Mon profil de chef de chantier");
+  await k.goto(B + "/v1/compte/profil-chef"); await k.waitForSelector("text=Mon profil de chef");
+  await fill(k, "Années d'expérience", "12"); await fill(k, "Zone où vous travaillez", "Cotonou et environs");
+  await click(k, "Maisons"); await click(k, "Gros œuvre");
+  await visible(k).locator("textarea").fill("Maisons R+1 depuis 2012, équipe de 8 maçons.");
+  await shot(k, "10k-profil-chef-modifier");
+  await click(k, "Enregistrer");
+  await k.goto(B + `/v1/profil/${chefId}`); await k.waitForSelector("text=Cotonou et environs"); await shot(k, "10l-profil-chef");
+  await a.goto(B + `/v1/chantier/${id}`); await visible(a).locator(".af-li", { hasText: "Koffi Dossou" }).click();
+  await a.waitForSelector("text=photos prises sur place"); await a.waitForSelector("text=12 ans"); await shot(a, "10m-profil-vu-par-client");
+
   // 3. Le client retire le chef
   await a.goto(B + `/v1/chantier/${id}`); await a.waitForSelector("text=Koffi Dossou");
   await visible(a).getByRole("button", { name: "Gérer" }).click();
@@ -143,11 +166,17 @@ const waitServer = async () => { for (let i = 0; i < 50; i++) { try { if ((await
   await a.waitForSelector("text=Retirer Koffi du suivi"); await shot(a, "12-confirmer");
   await a.getByRole("button", { name: "Retirer Koffi" }).click();
   await a.waitForSelector("text=n'a plus accès"); await shot(a, "13-retire");
+  await a.waitForSelector("text=Comment s'est passé le chantier avec Koffi"); await shot(a, "13a-avis");
+  await a.getByRole("radio", { name: "5 étoiles" }).click();
+  await a.locator("ion-modal textarea").fill("Très sérieux, un rapport chaque jour.");
+  await a.getByRole("button", { name: "Publier mon avis" }).click();
+  await a.waitForSelector("text=Modifier mon avis"); await shot(a, "13b-avis-donne");
 
   await k.goto(B + "/v1/accueil"); await k.waitForSelector("text=Bonjour Koffi");
   await k.goto(B + "/v1/chantiers"); await k.waitForSelector("text=Retiré"); await shot(k, "14-chantiers-chef");
   await visible(k).locator(".af-li").first().click();
   await k.waitForSelector("text=vous a retiré"); await k.waitForSelector("text=Vos derniers rapports"); await shot(k, "15-chef-retire");
+  await k.goto(B + `/v1/profil/${chefId}`); await k.waitForSelector("text=Très sérieux, un rapport chaque jour"); await shot(k, "15b-profil-avec-avis");
 
   // 4. Compte, connexion
   await a.goto(B + "/v1/compte"); await a.waitForSelector("text=Supprimer mon compte"); await shot(a, "16-compte");

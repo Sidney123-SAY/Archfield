@@ -72,7 +72,7 @@ export default function Chantier() {
   return (
     <Screen className="af-with-tabs" after={tabs}>
       <Back fallback="/accueil">
-        <span className="af-eyebrow">{owner ? "Mon chantier" : LABEL[p.my_label] || "Suivi"}</span>
+        <span className="af-eyebrow">{data.status === "finished" ? "Chantier terminé" : owner ? "Mon chantier" : LABEL[p.my_label] || "Suivi"}</span>
         {owner && <button className="af-round" aria-label="Qui suit le chantier" onClick={() => router.push(`/chantier/${id}/acces`)}><Icon name="people" /></button>}
         <MeButton />
       </Back>
@@ -141,10 +141,11 @@ export default function Chantier() {
       </div>
       <div className="af-list">
         {data.members.map((m) => (
-          <div key={m.user_id} className="af-li" style={{ cursor: "default" }}>
+          <button key={m.user_id} className="af-li" onClick={() => router.push(`/profil/${m.user_id}`)}>
             <span className={"af-avatar" + (m.role === "owner" ? "" : " grey")}>{initials(m.first_name, m.last_name)}</span>
             <div><b>{m.first_name} {m.last_name}{m.me ? " (vous)" : ""}</b><small>{m.role === "owner" ? "Propriétaire · valide les devis" : LABEL[m.label] || "Suit le chantier"}</small></div>
-          </div>
+            <Icon name="chev" className="chev" />
+          </button>
         ))}
         {data.pending.map((i) => (
           <div key={i.id} className="af-li" style={{ cursor: "default" }}>

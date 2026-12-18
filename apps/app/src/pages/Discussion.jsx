@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { IonActionSheet, IonFooter } from "@ionic/react";
+import { IonActionSheet, IonFooter, useIonRouter } from "@ionic/react";
 import { useParams } from "react-router-dom";
 import { api } from "../api";
 import { useLoad } from "../hooks";
@@ -36,6 +36,7 @@ function Attachment({ m, onLoad }) {
 export default function Discussion() {
   const { id, peer } = useParams();
   const { user } = useSession();
+  const router = useIonRouter();
   const toast = useToast();
   const content = useRef(null);
   const photoInput = useRef(null);
@@ -170,10 +171,10 @@ export default function Discussion() {
   return (
     <Screen after={composer} contentRef={content}>
       <Back fallback={`/chantier/${id}/echanges`}>
-        <span className="af-chat-head">
+        <button type="button" className="af-chat-head" disabled={!who} aria-label={who ? `Profil de ${title}` : undefined} onClick={() => who && router.push(`/profil/${peer}`)}>
           <span className="af-avatar">{who ? initials(first, last) : <Icon name="people" size={22} />}</span>
           <span><b>{title}</b>{subtitle && <small>{subtitle}</small>}</span>
-        </span>
+        </button>
       </Back>
       {canAskVideo && (
         <button className="af-chip" disabled={busy} onClick={() => send("video_request")}><Icon name="video" size={18} /> Demander une vidéo du chantier</button>

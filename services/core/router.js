@@ -57,7 +57,8 @@ const auth = (req, res, next) => (req.user ? next() : res.status(401).json({ err
 
 const publicUser = (u) => ({
   id: u.id, first_name: u.first_name, last_name: u.last_name, email: u.email, phone: u.phone,
-  email_verified: !!u.email_verified_at, phone_verified: !!u.phone_verified_at, created_at: u.created_at
+  email_verified: !!u.email_verified_at, phone_verified: !!u.phone_verified_at, created_at: u.created_at,
+  tutorial_seen: !!u.tutorial_seen_at
 });
 // Le moyen de confirmation : celui que la personne choisit (via = "sms" ou "email"), sinon le téléphone si les SMS
 // marchent, sinon l'e-mail (codes.targetOf). Confirmer l'un des deux suffit.
@@ -384,6 +385,8 @@ r.post("/invitations/:token/accept", auth, S.limit("invite-accept", 20, 15 * 60e
 
 /* ---------------------------------------------------------------- suivi du chantier (sprint 3) */
 require("./suivi")(r, { auth, wrap, fail, str, membership });
+/* ---------------------------------------------------------------- profil du chef, avis, tutoriel */
+require("./profils")(r, { auth, wrap, fail, str, membership });
 
 /* ---------------------------------------------------------------- erreurs */
 r.use((req, res) => res.status(404).json({ error: "Adresse inconnue." }));

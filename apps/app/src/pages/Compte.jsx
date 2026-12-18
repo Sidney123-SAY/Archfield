@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IonModal, useIonRouter } from "@ionic/react";
 import { api } from "../api";
 import { useSession } from "../session";
@@ -18,6 +18,8 @@ export default function Compte() {
   const [error, setError] = useState("");
   const [perm, setPerm] = useState(() => web.permission());
   const webSupport = isNative ? "native" : web.support();
+  const [pro, setPro] = useState(null);
+  useEffect(() => { api("/me/profile").then(setPro, () => {}); }, []);
 
   async function out() { await logout(); router.push("/bienvenue", "root", "replace"); }
   async function verify() {
@@ -64,6 +66,21 @@ export default function Compte() {
         </div>
       </div>
       <div className="af-list" style={{ marginTop: 10 }}>
+        {pro && (pro.is_chef || pro.profile ? (
+          <button className="af-li" onClick={() => router.push(`/profil/${user.id}`)}>
+            <div><b>Mon profil de chef de chantier</b><small>{pro.profile ? "Ce que vos clients voient, avec leurs avis" : "À compléter : expérience, spécialités, zone"}</small></div>
+            {!pro.profile && <span className="af-tag">À compléter</span>}<Icon name="chev" className="chev" />
+          </button>
+        ) : (
+          <button className="af-li" onClick={() => router.push("/compte/profil-chef")}>
+            <div><b>Vous êtes chef de chantier ?</b><small>Créez votre profil : expérience, spécialités, avis des clients</small></div><Icon name="chev" className="chev" />
+          </button>
+        ))}
+        <button className="af-li" onClick={() => window.dispatchEvent(new Event("af:tutorial"))}>
+          <div><b>Revoir le tutoriel</b><small>Comment utiliser Archfield, étape par étape</small></div><Icon name="chev" className="chev" />
+        </button>
+      </div>
+      <div className="af-list" style={{ marginTop: 10 }}>
         {webSupport === "ios-home" ? (
           <div className="af-li" style={{ cursor: "default" }}><div><b>Notifications sur iPhone</b><small>Touchez Partager puis « Sur l'écran d'accueil », puis ouvrez Archfield depuis son icône pour les activer.</small></div></div>
         ) : webSupport === "ok" && perm === "denied" ? (
@@ -76,6 +93,7 @@ export default function Compte() {
         <button className="af-li" onClick={() => router.push("/confidentialite")}><div><b>Confidentialité</b></div><Icon name="chev" className="chev" /></button>
         <button className="af-li" onClick={() => router.push("/conditions")}><div><b>Conditions d'utilisation</b></div><Icon name="chev" className="chev" /></button>
       </div>
+      <div className="af-beta"><span className="af-tag">Bêta</span><span>Archfield est en phase de test : gratuit pendant la bêta. Vos remarques nous aident à l'améliorer.</span></div>
       <div className="af-spacer" />
       <button className="af-btn ghost" onClick={out}><Icon name="logout" size={20} /> Se déconnecter</button>
       <p className="af-small af-center">

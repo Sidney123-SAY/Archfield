@@ -377,3 +377,63 @@ button, input, select, textarea { font-family: inherit; }
   .af-welcome-foot { text-align: left; }
 }
 @media (max-width: 1023px) { .af-welcome-foot { margin-left: auto; margin-right: auto; } }
+
+/* Profil du chef, avis, tutoriel */
+.af-chat-head { background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.af-chat-head:disabled { cursor: default; opacity: 1; }
+.af-person-btn { background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; width: 100%; }
+.af-person-btn .chev { margin-left: auto; color: var(--af-faint); }
+.af-avatar.xl { width: 88px; height: 88px; border-radius: 44px; font-size: 30px; }
+.af-profile-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin: 6px 0 18px; }
+.af-profile-head h1 { margin: 6px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+.af-muted { color: var(--af-muted); }
+.af-rating { display: flex; align-items: center; gap: 6px; }
+.af-rating b { font-size: 17px; }
+.af-rating small { color: var(--af-muted); }
+.af-stars { display: inline-flex; gap: 2px; color: rgba(255, 255, 255, 0.18); vertical-align: middle; }
+.af-stars .on { color: var(--af-amber); }
+.af-stars .half { color: var(--af-amber); opacity: 0.55; }
+.af-stars svg { display: block; }
+.af-star-input { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 6px; }
+.af-star-input > div { display: flex; gap: 6px; }
+.af-star-input button { width: 52px; height: 52px; border: 0; background: none; color: rgba(255, 255, 255, 0.2); cursor: pointer; display: grid; place-items: center; border-radius: 14px; transition: transform 0.12s; }
+.af-star-input button.on { color: var(--af-amber); }
+.af-star-input button:active { transform: scale(0.9); }
+.af-star-input small { color: var(--af-muted); font-size: 14px; font-weight: 700; }
+.af-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.af-stat-grid > div { background: var(--af-surface); border: 1px solid var(--af-line); border-radius: 16px; padding: 12px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.af-stat-grid b { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+.af-stat-grid small { font-size: 11.5px; line-height: 1.2; color: var(--af-muted); }
+@media (max-width: 360px) { .af-stat-grid { grid-template-columns: repeat(2, 1fr); } }
+.af-fact { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.af-fact span { color: var(--af-muted); }
+.af-chips.sm { gap: 6px; }
+.af-chip.static { min-height: 32px; display: inline-flex; align-items: center; padding: 0 12px; font-size: 13px; cursor: default; }
+.af-bio { margin: 0; font-size: 15px; line-height: 1.5; color: #D1D1D6; white-space: pre-line; }
+.af-cta { text-align: left; color: inherit; cursor: pointer; font: inherit; border-color: rgba(242, 181, 68, 0.4); }
+.af-cta b { color: var(--af-amber); }
+.af-cta small { color: var(--af-muted); font-size: 14px; }
+.af-review { gap: 6px; }
+.af-review-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.af-review-head small { color: var(--af-muted); font-size: 13px; }
+.af-review p { margin: 0; font-size: 15px; line-height: 1.45; }
+.af-field-plain { display: flex; flex-direction: column; gap: 8px; }
+.af-field-plain > span { font-size: 13px; font-weight: 700; color: var(--af-muted); }
+.af-beta { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 13.5px; line-height: 1.4; color: var(--af-muted); }
+.af-btn.sm .af-stars { margin-right: 2px; }
+
+.af-tuto { --width: 100%; --height: 100%; --border-radius: 0; --background: var(--af-bg); }
+.af-tuto-body { height: 100%; box-sizing: border-box; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 14px) 24px calc(env(safe-area-inset-bottom) + 24px); background: var(--af-bg); }
+.af-tuto-skip { align-self: flex-end; min-height: 36px; }
+.af-tuto-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; animation: af-tuto-in 0.28s ease; }
+.af-tuto-icon { width: 112px; height: 112px; border-radius: 34px; display: grid; place-items: center; background: rgba(242, 181, 68, 0.14); color: var(--af-amber); margin-bottom: 10px; }
+.af-tuto-main h2 { margin: 0; font-size: 27px; font-weight: 800; letter-spacing: -0.03em; }
+.af-tuto-main p { margin: 0; font-size: 17px; line-height: 1.5; color: #C7C7CC; max-width: 400px; }
+.af-tuto-dots { display: flex; justify-content: center; gap: 6px; margin: 18px 0; }
+.af-tuto-dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.2); transition: width 0.2s; }
+.af-tuto-dots i.on { width: 22px; background: var(--af-amber); }
+.af-tuto-actions { display: flex; gap: 10px; }
+.af-tuto-actions .af-btn { flex: 1; }
+@keyframes af-tuto-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .af-tuto-main { animation: none; } }
