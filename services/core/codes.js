@@ -8,9 +8,18 @@ const CODE_MIN = 10, MAX_TRIES = 5, RESEND_S = 45, MAX_PER_HOUR = 6;
 const PROD = process.env.NODE_ENV === "production";
 const fail = (m, status = 400) => { const e = new Error(m); e.status = status; throw e; };
 
+const smsEnabled = () => !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM);
+const mailEnabled = () => { try { return !!require("../api/mail").mailEnabled; } catch { return false; } };
+// Où envoyer le code d'une personne : par SMS si elle a un numéro et que les SMS marchent, sinon par e-mail si elle en a
+// un et que les e-mails marchent (ex. : pas encore de compte Twilio, mais Brevo branché), sinon le numéro.
+function targetOf(u) {
+  if (u.phone && (smsEnabled() || !u.email || !mailEnabled())) return u.phone;
+  return u.email || u.phone;
+}
+
 async function deliver(target, code) {
   if (target.startsWith("+")) {
-    if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM) {
+    if (smsEnabled()) {
       const sid = process.env.TWILIO_ACCOUNT_SID;
       const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
         method: "POST",
@@ -57,4 +66,4 @@ async function check(target, purpose, code) {
   return true;
 }
 
-module.exports = { send, check, RESEND_S };
+module.exports = { send, check, targetOf, RESEND_S };

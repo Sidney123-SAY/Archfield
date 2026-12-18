@@ -36,7 +36,7 @@ export default function Inscription() {
         body: { first_name: f.first_name, last_name: f.last_name, email: f.email, phone: fullPhone(dial, f.phone), password: f.password, password_confirm: f.password2 }
       });
       setUser(r.user);
-      const q = new URLSearchParams({ mode: "verify", to: r.user.phone || r.user.email, suite: next });
+      const q = new URLSearchParams({ mode: "verify", to: r.verify?.to || r.user.phone || r.user.email, suite: next });
       if (r.verify?.test_code) q.set("t", r.verify.test_code);
       router.push("/code?" + q, "forward", "replace");
     } catch (err) { setError(err.message); }

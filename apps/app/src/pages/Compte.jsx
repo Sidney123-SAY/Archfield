@@ -23,7 +23,7 @@ export default function Compte() {
   async function verify() {
     try {
       const r = await api("/auth/verify/send", { method: "POST" });
-      const q = new URLSearchParams({ mode: "verify", to: user.phone || user.email, suite: "/compte" });
+      const q = new URLSearchParams({ mode: "verify", to: r.to || user.phone || user.email, suite: "/compte" });
       if (r.test_code) q.set("t", r.test_code);
       router.push("/code?" + q);
     } catch (e) { toast(e.message); }

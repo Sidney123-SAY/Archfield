@@ -59,8 +59,12 @@ const publicUser = (u) => ({
   id: u.id, first_name: u.first_name, last_name: u.last_name, email: u.email, phone: u.phone,
   email_verified: !!u.email_verified_at, phone_verified: !!u.phone_verified_at, created_at: u.created_at
 });
-// Le moyen de confirmation : le téléphone s'il y en a un, sinon l'e-mail.
-const verifyTarget = (u) => (u.phone ? { target: u.phone, purpose: "verify_phone", via: "sms" } : { target: u.email, purpose: "verify_email", via: "email" });
+// Le moyen de confirmation : celui que la personne choisit (via = "sms" ou "email"), sinon le téléphone si les SMS
+// marchent, sinon l'e-mail (codes.targetOf). Confirmer l'un des deux suffit.
+const verifyTarget = (u, via) => {
+  const target = via === "email" && u.email ? u.email : via === "sms" && u.phone ? u.phone : codes.targetOf(u);
+  return target === u.phone ? { target, purpose: "verify_phone", via: "sms" } : { target, purpose: "verify_email", via: "email" };
+};
 
 /* ---------------------------------------------------------------- comptes */
 r.post("/auth/register", S.limit("register", 10, 60 * 60e3), wrap(async (req, res) => {
@@ -81,15 +85,15 @@ r.post("/auth/register", S.limit("register", 10, 60 * 60e3), wrap(async (req, re
   const token = await startSession(res, user.id, req.headers["user-agent"]);
   const v = verifyTarget(user);
   const sent = await codes.send(v.target, v.purpose).catch(() => ({}));
-  res.status(201).json({ user: publicUser(user), token, verify: { via: v.via, ...sent } });
+  res.status(201).json({ user: publicUser(user), token, verify: { via: v.via, to: v.target, ...sent } });
 }));
 
 r.post("/auth/verify/send", auth, S.limit("verify-send", 10, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
-  const v = verifyTarget(req.user);
-  res.json({ via: v.via, ...(await codes.send(v.target, v.purpose)) });
+  const v = verifyTarget(req.user, req.body?.via);
+  res.json({ via: v.via, to: v.target, ...(await codes.send(v.target, v.purpose)) });
 }));
 r.post("/auth/verify", auth, S.limit("verify", 20, 15 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
-  const v = verifyTarget(req.user);
+  const v = verifyTarget(req.user, req.body?.via);
   await codes.check(v.target, v.purpose, req.body?.code);
   const col = v.purpose === "verify_phone" ? "phone_verified_at" : "email_verified_at";
   const user = await one(`UPDATE users SET ${col} = now() WHERE id = $1 RETURNING *`, [req.user.id]);
@@ -304,7 +308,16 @@ r.patch("/projects/:id/members/:userId", auth, wrap(async (req, res) => {
 }));
 
 /* ---------------------------------------------------------------- invitations */
-const inviteLink = (token) => `${BASE_URL}/i/${token}`;
+// Adresse du site pour les liens partagés. En test (pas de BASE_URL, ou localhost), celle par laquelle on est venu
+// (tunnel https, adresse du PC sur le Wi-Fi) : un lien « localhost » ne marche que sur le PC lui-même.
+function siteUrl(req) {
+  if (PROD || (process.env.BASE_URL && !/localhost|127\.0\.0\.1/.test(process.env.BASE_URL))) return BASE_URL;
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  if (!/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) return BASE_URL;
+  const local = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || /^[^.]+(:\d+)?$/.test(host);
+  return `${local ? "http" : "https"}://${host}`;
+}
+const inviteLink = (req, token) => `${siteUrl(req)}/i/${token}`;
 r.post("/projects/:id/invitations", auth, S.limit("invite", 30, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
   await mustAccess(req, { owner: true });
   const b = req.body || {};
@@ -319,7 +332,7 @@ r.post("/projects/:id/invitations", auth, S.limit("invite", 30, 60 * 60e3, (req)
     VALUES ($1, $2, $3, $4, $5, $6, $7, now() + make_interval(days => $8)) RETURNING id, first_name, phone, role, label, created_at, expires_at`,
     [req.params.id, S.sha(token), first_name, phone, role, label, req.user.id, INVITE_DAYS]);
   const p = await one("SELECT name FROM projects WHERE id = $1", [req.params.id]);
-  const link = inviteLink(token);
+  const link = inviteLink(req, token);
   const text = `Bonjour ${first_name}, je vous invite à suivre mon chantier « ${p.name} » sur Archfield : ${link}`;
   res.status(201).json({
     invitation: inv, link,

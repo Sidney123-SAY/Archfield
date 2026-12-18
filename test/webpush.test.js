@@ -129,3 +129,22 @@ test("abonnement : compte obligatoire, envoi chiffré et signé, oublié à la d
   await call("POST", "/auth/logout", { token: awa.token, body: { web_endpoint: b.sub.endpoint } });
   assert.equal(await db.one("SELECT 1 FROM web_push WHERE endpoint = $1", [b.sub.endpoint]), null);
 });
+
+test("confirmation : on peut recevoir le code par e-mail au lieu du SMS ; lien d'invitation à l'adresse utilisée", async () => {
+  const r = await call("POST", "/auth/register", { token: "-", body: { first_name: "Léa", last_name: "T", email: `lea${++n}@ex.fr`, phone: "+22997000011", password: "Chantier2026" } });
+  const t = r.body.token;
+  assert.equal(r.body.verify.via, "sms");
+  const e = await call("POST", "/auth/verify/send", { token: t, body: { via: "email" } });
+  assert.equal(e.status, 200);
+  assert.equal(e.body.via, "email");
+  assert.equal(e.body.to, r.body.user.email);
+  // Le code de l'e-mail confirme l'e-mail.
+  const v = await call("POST", "/auth/verify", { token: t, body: { via: "email", code: e.body.test_code } });
+  assert.equal(v.status, 200);
+  assert.equal(v.body.user.email_verified, true);
+  assert.equal(v.body.user.phone_verified, false);
+
+  const p = (await call("POST", "/projects", { token: t, body: { name: "Villa Léa", budget: 1000 } })).body.project;
+  const inv = await realFetch(`${base}/api/v2/projects/${p.id}/invitations`, { method: "POST", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json", "X-Forwarded-Host": "abc.run.pinggy-free.link" }, body: JSON.stringify({ first_name: "Koffi" }) });
+  assert.match((await inv.json()).link, /^https:\/\/abc\.run\.pinggy-free\.link\/i\//);
+});
