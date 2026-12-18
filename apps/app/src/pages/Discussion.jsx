@@ -57,6 +57,14 @@ export default function Discussion() {
   // Toujours sur le dernier message, y compris quand une photo finit de se charger (elle agrandit la discussion).
   const bottom = (ms = 0) => content.current?.scrollToBottom(ms);
   useEffect(() => { bottom(count ? 200 : 0); }, [count, sending]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Clavier qui s'ouvre : les derniers messages restent visibles juste au-dessus de la zone de saisie.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const keep = () => setTimeout(() => bottom(150), 50);
+    vv.addEventListener("resize", keep);
+    return () => vv.removeEventListener("resize", keep);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopRec(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onsite = data?.role === "onsite";
@@ -149,6 +157,7 @@ export default function Discussion() {
         <>
           <button className="af-round ghost" aria-label="Joindre une photo ou un fichier" disabled={!!sending} onClick={() => setMenu(true)}><Icon name="plus" /></button>
           <textarea rows={1} value={text} placeholder="Message" aria-label="Message" maxLength={4000}
+            name="af-message" autoComplete="off" autoCorrect="on" spellCheck enterKeyHint="send"
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer: fine)").matches) { e.preventDefault(); send(); } }} />
           {text.trim()
@@ -169,7 +178,7 @@ export default function Discussion() {
 
   let lastDay = "";
   return (
-    <Screen after={composer} contentRef={content}>
+    <Screen className="af-chat" after={composer} contentRef={content}>
       <Back fallback={`/chantier/${id}/echanges`}>
         <button type="button" className="af-chat-head" disabled={!who} aria-label={who ? `Profil de ${title}` : undefined} onClick={() => who && router.push(`/profil/${peer}`)}>
           <span className="af-avatar">{who ? initials(first, last) : <Icon name="people" size={22} />}</span>

@@ -6,6 +6,9 @@ import "@ionic/react/css/typography.css";
 import "@ionic/react/css/palettes/dark.always.css";
 import "./theme.css";
 import App from "./App";
+import { followKeyboard } from "./viewport";
+
+followKeyboard();
 
 createRoot(document.getElementById("root")).render(<App />);
 

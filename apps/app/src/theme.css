@@ -437,3 +437,12 @@ button, input, select, textarea { font-family: inherit; }
 .af-tuto-actions .af-btn { flex: 1; }
 @keyframes af-tuto-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .af-tuto-main { animation: none; } }
+
+/* Clavier ouvert (viewport.js) : l'application occupe la hauteur visible, au-dessus du clavier. */
+html, body { overscroll-behavior: none; }
+ion-app { bottom: auto; height: var(--af-vvh, 100%); }
+.af-kb .af-composer { padding-bottom: 10px; }
+.af-kb .af-tabs { display: none; }
+/* Discussion : l'en-tête (retour, personne) reste en haut pendant que les messages défilent. */
+.af-chat > .af-top { position: sticky; top: 0; z-index: 5; background: var(--af-bg);
+  margin: calc(-1 * (env(safe-area-inset-top) + 12px)) -20px 6px; padding: calc(env(safe-area-inset-top) + 12px) 20px 8px; }

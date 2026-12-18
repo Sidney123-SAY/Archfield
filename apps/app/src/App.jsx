@@ -32,7 +32,9 @@ import ProfilChef from "./pages/ProfilChef";
 import Tutoriel from "./components/Tutoriel";
 
 // iOS : transitions et glisser-retour d'iPhone ; Android : celles d'Android. Sur ordinateur, le style d'iPhone.
-setupIonicReact({ swipeBackEnabled: true, hardwareBackButton: true });
+// Clavier : la page est réduite à la hauteur visible (viewport.js) ; les décalages automatiques d'Ionic, faits pour
+// l'ancien comportement, créeraient une zone noire et sont désactivés.
+setupIonicReact({ swipeBackEnabled: true, hardwareBackButton: true, scrollAssist: false, scrollPadding: false });
 
 // Écran réservé aux personnes connectées.
 function Private({ children }) {
