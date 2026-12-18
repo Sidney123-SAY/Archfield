@@ -38,7 +38,7 @@ export default function Connexion() {
   }
 
   return (
-    <Screen>
+    <Screen auth>
       <Back fallback="/bienvenue" />
       <h1 className="af-title">Bon retour</h1>
       <p className="af-lead">Connectez-vous pour retrouver vos chantiers.</p>

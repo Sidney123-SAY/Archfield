@@ -283,3 +283,69 @@ button, input, select, textarea { font-family: inherit; }
 .af-step input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--af-text); font-size: 16px; font-weight: 700; outline: 0; padding: 6px 0; }
 .af-step .af-mini { width: 36px; height: 36px; border-radius: 18px; border: 0; background: transparent; color: var(--af-faint); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .af-step .af-mini svg { width: 18px; height: 18px; }
+
+/* ---------- Ordinateur (1024 px et plus) ----------
+   Le téléphone garde sa mise en page. Sur ordinateur : menu latéral permanent (components/DesktopNav.jsx),
+   contenu plus large, onglets du chantier en haut, écrans d'entrée en carte sur la photo. */
+.af-nav { display: none; }
+.af-avatar.sm { width: 36px; height: 36px; border-radius: 18px; font-size: 13px; }
+
+@media (min-width: 1024px) {
+  /* Menu latéral */
+  .af-nav {
+    display: flex; flex-direction: column; gap: 4px; position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: 264px;
+    box-sizing: border-box; padding: 22px 14px 18px; background: #0F0F11; border-right: 1px solid var(--af-line); overflow-y: auto;
+  }
+  body.af-has-nav ion-router-outlet { position: absolute; top: 0; right: 0; bottom: 0; left: 264px; }
+  .af-nav button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+  .af-nav-brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 22px; font-size: 20px !important; font-weight: 800 !important; letter-spacing: -0.02em; }
+  .af-nav-item { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-weight: 600; color: #D1D1D6 !important; }
+  .af-nav-item:hover, .af-nav-me:hover { background: rgba(255, 255, 255, 0.06) !important; }
+  .af-nav-item.on { background: rgba(242, 181, 68, 0.12) !important; color: var(--af-text) !important; }
+  .af-nav-item.on svg, .af-nav-item.on .af-nav-dot { color: var(--af-amber); background-color: var(--af-amber); }
+  .af-nav-item.on svg { background: none; }
+  .af-nav-item.sub { min-height: 38px; font-size: 14px; }
+  .af-nav-item.muted { color: var(--af-muted) !important; }
+  .af-nav-group { display: flex; flex-direction: column; gap: 2px; margin-top: 18px; }
+  .af-nav-label { padding: 0 12px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--af-faint); }
+  .af-nav-dot { width: 8px; height: 8px; border-radius: 4px; background: #48484D; flex: none; margin: 0 6px; }
+  .af-nav-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; flex-direction: column; }
+  .af-nav-text small { font-size: 12px; color: var(--af-muted); font-weight: 500; }
+  .af-nav-spacer { flex: 1; }
+  .af-nav-me { display: flex; align-items: center; gap: 10px; padding: 8px 10px !important; border-radius: 14px; }
+  .af-nav-me.on { background: rgba(242, 181, 68, 0.12) !important; }
+
+  /* Contenu plus large ; les formulaires restent lisibles */
+  .af-page { max-width: 760px; padding: 36px 40px 48px; }
+  /* Sur ordinateur, le menu remplace l'avatar de l'accueil et les retours vers l'accueil ne sont plus le seul chemin. */
+
+  /* Onglets du chantier : une barre en haut au lieu de la barre flottante du bas */
+  .af-tabs {
+    top: 0; bottom: auto; left: 0; right: 0; max-width: none; height: 60px; border-radius: 0; margin: 0;
+    justify-content: center; gap: 6px; padding: 0 24px; box-shadow: none; border: 0; border-bottom: 1px solid var(--af-line);
+    background: rgba(11, 11, 12, 0.92);
+  }
+  .af-tab { flex: 0 0 auto; flex-direction: row; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; font-size: 14px; color: var(--af-muted); }
+  .af-tab:hover { background: rgba(255, 255, 255, 0.06); color: var(--af-text); }
+  .af-tab.on { background: rgba(242, 181, 68, 0.12); }
+  .af-tab-plus { width: auto; height: 40px; border-radius: 20px; padding: 0 18px; box-shadow: none; margin-left: 6px; }
+  .af-tab-plus::after { content: "Rapport"; font-weight: 800; font-size: 14px; margin-left: 6px; }
+  .af-with-tabs { padding-top: 92px; padding-bottom: 48px; }
+
+  /* Écrans d'entrée (connexion, inscription, code, invitation) : une carte sur la photo */
+  .af-auth { --background: #0B0B0C url("/v1/img/villa.webp") center / cover no-repeat; }
+  .af-auth .af-page {
+    min-height: 0; max-width: 480px; margin: max(6vh, 32px) auto; padding: 32px 36px 36px; border-radius: 28px;
+    background: rgba(16, 16, 18, 0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  }
+  .af-auth .af-spacer { display: none; }
+
+  /* Bienvenue : texte à gauche, sur la photo */
+  .af-bg-photo .af-page { background: linear-gradient(90deg, rgba(11,11,12,0.92) 0%, rgba(11,11,12,0.72) 42%, rgba(11,11,12,0.1) 75%); padding: 40px 0 56px; }
+  .af-bg-photo .af-page > * { max-width: 520px; margin-left: max(64px, 8vw); margin-right: auto; }
+  .af-bg-photo .af-hero-title { font-size: 60px; }
+  .af-bg-photo .af-hero-lead { font-size: 19px; }
+  .af-welcome-foot { text-align: left; }
+}
+@media (max-width: 1023px) { .af-welcome-foot { margin-left: auto; margin-right: auto; } }

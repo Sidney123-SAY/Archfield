@@ -44,7 +44,7 @@ export default function Inscription() {
   }
 
   return (
-    <Screen>
+    <Screen auth>
       <Back fallback="/bienvenue" />
       <h1 className="af-title">Créer votre compte</h1>
       <form onSubmit={submit} style={{ display: "contents" }}>

@@ -42,7 +42,7 @@ export default function Oubli() {
   }
 
   return (
-    <Screen>
+    <Screen auth>
       <Back fallback="/connexion" />
       <h1 className="af-title">Mot de passe oublié</h1>
       {!sent ? (

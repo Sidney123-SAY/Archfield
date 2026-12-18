@@ -25,7 +25,7 @@ function PasteLink() {
     router.push(`/invitation/${m[1]}`, "forward", "replace");
   }
   return (
-    <Screen>
+    <Screen auth>
       <Back fallback="/bienvenue" />
       <h1 className="af-title">Votre invitation</h1>
       <p className="af-lead">Ouvrez le lien reçu par WhatsApp ou SMS : il vous amène directement ici. Vous pouvez aussi le coller ci-dessous.</p>
@@ -63,11 +63,11 @@ function InvitationToken({ token }) {
     finally { setBusy(false); }
   }
 
-  if (!inv && !error) return <Screen><Spinner /></Screen>;
+  if (!inv && !error) return <Screen auth><Spinner /></Screen>;
   if (!inv || inv.status !== "pending") {
     const why = inv?.status === "accepted" ? "Cette invitation a déjà été utilisée." : inv?.status === "revoked" ? "Cette invitation a été annulée." : inv?.status === "expired" ? "Cette invitation a expiré." : error;
     return (
-      <Screen>
+      <Screen auth>
         <div className="af-top" />
         <h1 className="af-title">Invitation indisponible</h1>
         <p className="af-lead">{why} Demandez à la personne qui vous a invité de vous renvoyer un lien.</p>
@@ -79,7 +79,7 @@ function InvitationToken({ token }) {
   const who = inv.inviter.split(" ")[0];
   const [first, last] = inv.inviter.split(" ");
   return (
-    <Screen>
+    <Screen auth>
       <div className="af-eyebrow" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}><Logo size={24} /><span style={{ color: "var(--af-text)", fontWeight: 800, fontSize: 17, letterSpacing: "-.02em" }}>Archfield</span></div>
       <Poster style={{ minHeight: 300 }}>
         <span className="af-avatar lg" style={{ marginBottom: 12 }}>{initials(first, last)}</span>

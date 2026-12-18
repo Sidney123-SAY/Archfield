@@ -55,7 +55,7 @@ export default function Code() {
 
   const sms = to.startsWith("+");
   return (
-    <Screen>
+    <Screen auth>
       <Back fallback={mode === "login" ? "/connexion" : "/accueil"} />
       <h1 className="af-title">{sms ? "Le code reçu par SMS" : "Le code reçu par e-mail"}</h1>
       <p className="af-lead">Envoyé {sms ? "au " + prettyPhone(to) : "à " + to}.</p>

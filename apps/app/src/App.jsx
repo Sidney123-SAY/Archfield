@@ -4,6 +4,7 @@ import { IonReactRouter } from "@ionic/react-router";
 import { Navigate, Route, useLocation } from "react-router-dom";
 import { SessionProvider, useSession } from "./session";
 import NativeBridge from "./native";
+import DesktopNav from "./components/DesktopNav";
 import Bienvenue from "./pages/Bienvenue";
 import Connexion from "./pages/Connexion";
 import Inscription from "./pages/Inscription";
@@ -87,6 +88,7 @@ export default function App() {
       <SessionProvider>
         <IonReactRouter basename="/v1">
           <NativeBridge />
+          <DesktopNav />
           <Routes />
         </IonReactRouter>
       </SessionProvider>

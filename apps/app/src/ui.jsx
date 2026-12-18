@@ -43,10 +43,11 @@ export function Icon({ name, className, size }) {
 
 // Un écran : IonPage (transitions et glisser-retour sur iPhone) + contenu centré.
 // after : contenu hors défilement (barre d'onglets, zone de saisie des échanges).
-export function Screen({ children, className = "", after, contentRef, bg }) {
+// auth : écran d'entrée (connexion, inscription…) ; sur ordinateur, il s'affiche en carte sur la photo (theme.css).
+export function Screen({ children, className = "", after, contentRef, bg, auth }) {
   return (
     <IonPage>
-      <IonContent fullscreen ref={contentRef} className={bg ? "af-bg-photo" : undefined}>
+      <IonContent fullscreen ref={contentRef} className={bg ? "af-bg-photo" : auth ? "af-auth" : undefined}>
         <div className={"af-page " + className}>{children}</div>
       </IonContent>
       {after}
