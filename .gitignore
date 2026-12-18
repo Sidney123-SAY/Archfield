@@ -27,3 +27,6 @@ postgres/
 *.p12
 *.mobileprovision
 keystore.properties
+
+# Réglages de VS Code (propres à chaque PC)
+.vscode/
