@@ -148,6 +148,13 @@ r.post("/devices", auth, S.limit("device", 30, 60 * 60e3, (req) => req.user.id),
   if (!(await notify.register(req.user.id, req.body?.token, req.body?.platform))) fail(400, "Jeton de notification invalide.");
   res.json({ ok: true });
 }));
+r.post("/devices/test", auth, S.limit("device-test", 6, 60 * 60e3, (req) => req.user.id), wrap(async (req, res) => {
+  const t = await notify.test(req.user.id);
+  if (!t.devices) fail(409, "Aucun téléphone enregistré pour ce compte. Ouvrez l'application Android, connectez-vous et acceptez les notifications.");
+  if (!t.configured) fail(503, "Les notifications ne sont pas encore branchées sur le serveur (clé Firebase manquante).");
+  if (!t.sent) fail(502, "Firebase a refusé l'envoi. Vérifiez que google-services.json et la clé du serveur viennent du même projet Firebase.");
+  res.json({ ok: true, sent: t.sent });
+}));
 r.post("/devices/remove", wrap(async (req, res) => {
   await notify.unregister(req.body?.token);
   res.json({ ok: true });

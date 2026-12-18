@@ -34,7 +34,8 @@
     "mobile:local": "npm --prefix apps/mobile run local --",
     "mobile:publication": "npm --prefix apps/mobile run publication --",
     "mobile:lancer": "npm --prefix apps/mobile run lancer",
-    "app:parcours": "node --no-warnings tools/parcours-app.js"
+    "app:parcours": "node --no-warnings tools/parcours-app.js",
+    "test-notifications": "node --no-warnings --env-file-if-exists=.env services/core/test-notifications.js"
   },
   "engines": {
     "node": ">=22.13"

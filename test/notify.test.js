@@ -109,3 +109,15 @@ test("déconnexion avec le jeton du téléphone : plus de notification sur ce t�
   await call("POST", "/auth/logout", { token: viewer.token, body: { device_token: TOK("viewer") } });
   assert.equal(await db.one("SELECT 1 FROM devices WHERE token = $1", [TOK("viewer")]), null);
 });
+
+test("notification d'essai : ses propres téléphones seulement, message clair sans Firebase", async () => {
+  // Sans téléphone enregistré : on le dit.
+  assert.equal((await call("POST", "/devices/test", { token: intrus.token })).status, 409);
+  assert.equal((await call("POST", "/devices/test", {})).status, 401);
+  // Avec un téléphone, mais sans clé Firebase (les tests n'en ont pas) : on le dit aussi, et rien ne part ailleurs.
+  await call("POST", "/devices", { token: client.token, body: { token: TOK("essai"), platform: "android" } });
+  const before = outbox.length;
+  const r = await call("POST", "/devices/test", { token: client.token });
+  assert.equal(r.status, 503);
+  assert.deepEqual(outbox.slice(before).map((m) => m.users), [[uid(client)]]);
+});

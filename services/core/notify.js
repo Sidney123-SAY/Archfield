@@ -40,4 +40,15 @@ async function send(projectId, who, exceptUserId, { title, body, path }) {
 // Sans attendre : une notification qui échoue ne doit jamais faire échouer la requête.
 const later = (...args) => { send(...args).catch((e) => console.error("notification :", e.message)); };
 
-module.exports = { register, unregister, send, later, outbox };
+// Notification d'essai vers les téléphones de la personne elle-même (bouton du Compte) : pour vérifier que Firebase,
+// l'application et le téléphone sont bien branchés, sans attendre une vraie nouveauté sur un chantier.
+async function test(userId) {
+  const rows = await all("SELECT token FROM devices WHERE user_id = $1", [userId]);
+  const configured = fcm.enabled();
+  const msg = { title: "Archfield", body: "Les notifications fonctionnent sur ce téléphone.", url: "/v1/compte" };
+  if (rows.length && !PROD) outbox.push({ ...msg, users: [userId] });
+  const sent = rows.length && configured ? await fcm.deliver(rows.map((r) => r.token), msg, unregister) : 0;
+  return { devices: rows.length, configured, sent };
+}
+
+module.exports = { register, unregister, send, later, test, outbox };

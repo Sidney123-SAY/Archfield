@@ -24,6 +24,10 @@ export default function Compte() {
       router.push("/code?" + q);
     } catch (e) { toast(e.message); }
   }
+  async function testPush() {
+    try { await api("/devices/test", { method: "POST" }); toast("Notification envoyée : elle doit arriver dans quelques secondes."); }
+    catch (e) { toast(e.message); }
+  }
   async function destroy(e) {
     e.preventDefault();
     setBusy(true); setError("");
@@ -50,8 +54,9 @@ export default function Compte() {
         </div>
       </div>
       <div className="af-list" style={{ marginTop: 10 }}>
-        <a className="af-li" href="/confidentialite" target="_blank" rel="noopener"><div><b>Confidentialité</b></div><Icon name="chev" className="chev" /></a>
-        <a className="af-li" href="/mentions-legales" target="_blank" rel="noopener"><div><b>Conditions d'utilisation</b></div><Icon name="chev" className="chev" /></a>
+        <button className="af-li" onClick={testPush}><div><b>Tester les notifications</b><small>Envoie une notification à vos téléphones</small></div><Icon name="chev" className="chev" /></button>
+        <button className="af-li" onClick={() => router.push("/confidentialite")}><div><b>Confidentialité</b></div><Icon name="chev" className="chev" /></button>
+        <button className="af-li" onClick={() => router.push("/conditions")}><div><b>Conditions d'utilisation</b></div><Icon name="chev" className="chev" /></button>
       </div>
       <div className="af-spacer" />
       <button className="af-btn ghost" onClick={out}><Icon name="logout" size={20} /> Se déconnecter</button>
