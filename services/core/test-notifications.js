@@ -65,5 +65,5 @@ const ko = (m, fix) => { problems++; console.log("  ✘ " + m + (fix ? "\n      
   console.log(problems
     ? `\n${problems} point(s) à corriger.`
     : "\nTout est branché. Relancez npm start, recompilez l'application (npm run mobile:local, puis ▶ dans Android Studio),\nacceptez les notifications sur le téléphone, puis Compte › Tester les notifications.");
-  process.exit(problems ? 1 : 0);
+  process.exitCode = problems ? 1 : 0; // pas de process.exit() : sous Windows il coupe une connexion réseau encore en fermeture et Node affiche « Assertion failed »
 })();
